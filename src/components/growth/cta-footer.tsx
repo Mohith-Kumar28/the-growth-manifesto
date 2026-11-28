@@ -17,7 +17,7 @@ const SOCIALS = [
   {
     icon: '/assets/growth/icon-x.svg',
     label: 'X',
-    href: 'https://x.com/hamidreddit',
+    href: 'https://x.com/hiihamid',
   },
 ]
 
