@@ -9,6 +9,7 @@ import {
   createStartHandler,
   defaultStreamHandler,
 } from '@tanstack/react-start/server'
+import { serveMicrosite } from './microsites'
 import { executionContextStore } from './server/execution-context'
 import type { ExecutionContextLike } from './server/execution-context'
 
@@ -20,6 +21,8 @@ export default {
     _env: unknown,
     ctx: ExecutionContextLike | undefined,
   ) {
+    const microsite = serveMicrosite(request)
+    if (microsite) return microsite
     if (typeof ctx?.waitUntil !== 'function') return handler(request)
     return executionContextStore.run(ctx, () => handler(request))
   },
