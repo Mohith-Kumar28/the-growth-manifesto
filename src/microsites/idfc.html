@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDFC Current Account Gaps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an analyst's gap audit a VP of Marketing reads in three minutes
+   IDEA a financial-desk chart page: every section opens with a chart, text only says what the chart can't
+   PICTURE share-of-search band + small-multiple bank comparison, then an opportunity map of 100 keywords
+   COLOUR white ground, near-black ink, IDFC maroon for IDFC's presence, warm greys for competitors and gaps
+   TYPE Inter Tight 700-800 for headings and figures, Inter for text
+   LAYOUT title across the top, figures strip, chart full width; sections pair a chart with a short note; stack at 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141011);--ink:light-dark(#171314,#efe8e6);--mute:light-dark(#6b6461,#a69d99);--line:light-dark(#ebe6e3,#30282a);--surf:light-dark(#f6f3f1,#1f191a);--acc:light-dark(#9b1b30,#ff7d90);--acc2:light-dark(#f7e4e7,#3b1d23);--mid:light-dark(#d98a98,#a24a5a);--bar:light-dark(#cbc3bf,#57504d);--dark:light-dark(#3f3a38,#cfc7c3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,34px);max-width:28ch}
+h3{font-size:17px}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding-block:clamp(32px,4.5vw,64px);border-top:1px solid var(--line)}
+.note{color:var(--mute);max-width:62ch;margin:8px 0 0;font-size:15px}
+.src{font-size:13px;color:var(--mute);margin-top:12px}
+.src a{color:var(--mute)}
+sup a{text-decoration:none;font-size:11px;color:var(--acc);font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button{font:inherit;cursor:pointer;color:inherit}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 94%,transparent);z-index:5}
+.nav .wrap{display:flex;gap:2px;overflow-x:auto;padding-block:8px}
+.nav a{flex:none;color:var(--mute);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px}
+.nav a:hover{background:var(--surf);color:var(--ink)}
+@media(min-width:900px){.nav{position:sticky;top:0;backdrop-filter:blur(6px)}}
+.hero{padding-block:clamp(26px,4vw,48px) clamp(28px,4vw,52px)}
+.kick{font-size:14px;color:var(--mute);margin:0 0 12px}
+.hero h1{font-size:clamp(34px,4.6vw,54px);max-width:21ch}
+.hero .lead{font-size:18px;max-width:60ch;margin:14px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:0;margin-top:26px;border-top:2px solid var(--ink)}
+.figs div{padding:14px 18px 4px 0}
+.figs b{display:block;font:800 clamp(30px,3.6vw,44px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.figs b.a{color:var(--acc)}
+.figs span{display:block;font-size:14px;color:var(--mute);margin-top:6px;max-width:22ch}
+.sos{margin-top:30px}
+.sos h3{margin-bottom:10px}
+.band100{display:flex;height:44px;border-radius:6px;overflow:hidden;gap:2px}
+.band100 i{display:flex;align-items:center;padding-left:8px;font:600 13px Inter,sans-serif;font-style:normal;color:#fff;background:var(--bar);white-space:nowrap;overflow:hidden;width:0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.band100 i:nth-child(odd){background:var(--dark)}
+.band100 i.me{background:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--mute)}
+.legend b{color:var(--ink);font-weight:600}
+.legend .me b{color:var(--acc)}
+.sm{margin-top:28px;display:grid;grid-template-columns:8.5em repeat(4,minmax(0,1fr));gap:0 18px;font-size:14px}
+.sm .h{font-weight:600;font-size:13px;color:var(--mute);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sm .l,.sm .c{padding:7px 0;border-bottom:1px solid var(--line)}
+.sm .l{font-weight:500}
+.sm .me{color:var(--acc);font-weight:700}
+.sm .c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.sm .t{height:12px;background:var(--surf);border-radius:3px;overflow:hidden}
+.sm .f{height:100%;width:0;background:var(--bar);border-radius:3px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.sm .me .f{background:var(--acc)}
+.sm .v{font-size:13px;min-width:3.6em;text-align:right}
+@media(max-width:600px){.sm{grid-template-columns:5.8em repeat(4,minmax(0,1fr));gap:0 8px;font-size:13px}.sm .c{grid-template-columns:minmax(0,1fr)}.sm .v{text-align:left;min-width:0}.figs div{padding-right:10px}}
+</style>
+<nav class="nav"><div class="wrap">
+<a href="#map">Opportunity map</a><a href="#grid">100-keyword plan</a><a href="#value">Value</a><a href="#clusters">Gap clusters</a><a href="#blog">Blog</a><a href="#tools">Tools</a><a href="#aeo">AI answers</a><a href="#tech">Technical</a><a href="#kpi">Targets</a><a href="#sources">Sources</a>
+</div></nav>
+
+<header class="hero wrap">
+<p class="kick">Current accounts gap audit for IDFC FIRST Bank, based on data pulled on 5 and 6 Dec 2026</p>
+<h1>Six banks take 94% of organic current-account traffic. IDFC gets 6%.</h1>
+<p class="lead">IDFC ranks for half as many current-account keywords as the leaders and hardly shows up for people who are still learning or comparing. The gap is about 22,600 visits a month that other banks already get.<sup><a href="#s1">1</a></sup></p>
+<div class="figs">
+<div><b class="a num">6.1%</b><span>IDFC's share of search, 6th of 7 banks</span></div>
+<div><b class="num">395</b><span>category keywords where IDFC isn't in the top 100</span></div>
+<div><b class="num">19x</b><span>ICICI's current-account blog traffic compared with IDFC's</span></div>
+<div><b class="num">15x</b><span>AI citations HDFC's current-account posts get compared with IDFC's</span></div>
+</div>
+<div class="sos">
+<h3>Share of non-branded current-account traffic</h3>
+<div class="band100" id="band"></div>
+<div class="legend" id="leg"></div>
+</div>
+<div class="sm" id="sm" role="table" aria-label="Seven banks compared on four measures"></div>
+<div class="src">Ahrefs organic-keyword exports for 7 banks, India, 5 Dec 2026.<sup><a href="#s1">1</a></sup> Visits are Ahrefs estimates. "Best page" is the bank's single strongest current-account URL; IDFC's is a startup product page, not its hub.</div>
+</header>
+
+<style>
+.seg{display:inline-flex;background:var(--surf);border-radius:8px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:6px;font-size:14px;color:var(--mute);min-height:38px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px #0002;font-weight:600}
+.seg button:focus-visible,.cell:focus-visible,.cb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+#scFig{min-height:400px}
+.dot{cursor:pointer;transition:opacity .3s,r .3s}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.k-top{background:var(--acc)}.k-mid{background:var(--mid)}.k-no{border:1.5px solid var(--mute)}
+.info{min-height:3.2em;margin-top:10px;padding:10px 12px;background:var(--surf);border-radius:8px;font-size:14px}
+.qw h3{margin-bottom:8px}
+.qw ol{list-style:none;margin:0;padding:0;counter-reset:q}
+.qw li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.qw li span{color:var(--mute);font-size:13px;grid-column:1/-1}
+@media(max-width:820px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="map"><div class="wrap">
+<div class="head"><div><h2><span id="qwN">0</span> plan keywords are easy to rank for, and IDFC isn't in the top 3 on any of them</h2>
+<p class="note">Each dot is one of the 100 keywords in the plan. Further right means more searches, lower means easier to rank. Filled dots are where IDFC already ranks.</p></div>
+<div class="seg" id="scSeg"><button aria-pressed="true" data-f="ALL">All</button><button aria-pressed="false" data-f="TOFU">TOFU</button><button aria-pressed="false" data-f="MOFU">MOFU</button><button aria-pressed="false" data-f="BOFU">BOFU</button></div></div>
+<div class="mapgrid">
+<div><div class="fig" id="scFig"><svg id="sc" role="img" aria-label="Scatter of keyword search volume against difficulty"></svg></div>
+<div class="key"><span><i class="k-top"></i>IDFC top 3</span><span><i class="k-mid"></i>IDFC 4 to 20</span><span><i class="k-no"></i>Not ranking</span></div>
+<div class="info" id="scInfo" aria-live="polite">Tap or hover a dot to see the keyword.</div></div>
+<div class="qw"><h3>Biggest easy wins</h3><ol id="qw"></ol>
+<div class="src">KD 20 or lower, 1,000+ searches a month, IDFC outside the top 3. Government-portal terms like Udyam and GST registration are left out.</div></div>
+</div>
+<div class="src">Volume and KD: DataForSEO via OpenSEO, India, 6 Dec 2026.<sup><a href="#s4">4</a></sup> Ranks: Ahrefs<sup><a href="#s1">1</a></sup> and live Google checks.<sup><a href="#s6">6</a></sup> <span id="kdNull"></span></div>
+</div></section>
+
+<style>
+.gw{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.wf{display:grid;gap:6px}
+.wr{display:grid;grid-template-columns:12.5em minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:14px}
+.wr .lab b{font-weight:600}
+.wr .lab span{display:block;font-size:12.5px;color:var(--mute)}
+.cells{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cell{aspect-ratio:1;border-radius:4px;border:1.5px solid var(--bar);background:none;padding:0;animation:pop .5s both;animation-delay:var(--d)}
+.cell.top{background:var(--acc);border-color:var(--acc)}
+.cell.mid{background:var(--mid);border-color:var(--mid)}
+.cell[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.wr .n{text-align:right;font-size:13px;color:var(--mute)}
+.wr .n b{color:var(--ink);font-size:15px}
+.fun{font-size:12px;font-weight:700;color:var(--mute);margin:8px 0 0}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.det{border:1px solid var(--line);border-radius:12px;padding:18px;position:sticky;top:70px}
+.det .k{font:700 22px/1.15 "Inter Tight",Inter,sans-serif;margin:4px 0 12px}
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.dl div{background:var(--surf);border-radius:8px;padding:10px}
+.dl b{display:block;font:700 20px "Inter Tight",Inter,sans-serif}
+.dl span{font-size:12.5px;color:var(--mute)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--surf);color:var(--mute)}
+.fbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:28px 0 12px}
+.fbar input{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:14em;flex:1}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:520px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--surf);text-align:left;font-weight:600;padding:9px 10px;white-space:nowrap;cursor:pointer;font-size:13px}
+td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right}
+.rk{font-weight:600}.rk.top{color:var(--acc)}.rk.mid{color:light-dark(#a05a68,#e99aa8)}.rk.no{color:var(--mute);font-weight:500}
+.sub{font-size:12px;color:var(--mute);display:block}
+@media(max-width:900px){.gw{grid-template-columns:minmax(0,1fr)}.det{position:static}}
+@media(max-width:600px){.wr{grid-template-columns:minmax(0,1fr) auto}.wr .n{white-space:nowrap}.wr .cells{grid-column:1/-1;grid-row:2}table{font-size:13px}th,td{padding:6px 5px}.hide-s{display:none}}
+</style>
+<section class="band" id="grid"><div class="wrap">
+<div class="head"><div><h2>IDFC holds the bottom of the funnel and very little above it</h2>
+<p class="note">The plan is 10 clusters of 10 keywords, one piece of content each. Each square is a keyword, biggest search volume on the left. Click one for the details.</p></div></div>
+<div class="gw">
+<div class="wf" id="wf"></div>
+<div class="det" id="wdet" aria-live="polite"></div>
+</div>
+<div class="fbar">
+<div class="seg" id="fSeg"><button aria-pressed="true" data-f="ALL">All 100</button><button aria-pressed="false" data-f="TOFU">TOFU</button><button aria-pressed="false" data-f="MOFU">MOFU</button><button aria-pressed="false" data-f="BOFU">BOFU</button></div>
+<div class="seg" id="rSeg"><button aria-pressed="true" data-r="all">Any rank</button><button aria-pressed="false" data-r="no">Not ranking</button><button aria-pressed="false" data-r="mid">4 to 20</button><button aria-pressed="false" data-r="top">Top 3</button></div>
+<input id="q" type="search" placeholder="Search keyword, cluster or content" aria-label="Search the keyword plan">
+</div>
+<div class="tbl"><table><thead><tr><th data-k="0">Funnel</th><th data-k="3">Keyword</th><th data-k="4" class="r">Searches/mo</th><th data-k="5" class="r">KD</th><th data-k="6" class="r">IDFC rank</th><th data-k="8" class="hide-s">Content to publish</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="src"><span id="cnt"></span> Full plan with CPC, intent and release month in the <a href="https://docs.google.com/spreadsheets/d/1L_LCA70IKSC2kzSe65CewxSZOh15C5sTxZ-FF_-A74o/edit">Google Sheet</a>.</div>
+</div></section>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,3vw,48px);align-items:start;margin-top:20px}
+.ctl{display:grid;gap:18px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.ctl label span{color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:30px}
+.big{font:800 clamp(40px,5.6vw,68px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;color:var(--acc)}
+.bigl{font-size:14px;color:var(--mute);margin:6px 0 20px}
+.fn{display:grid;gap:10px}
+.fr{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.fr .t{height:34px;background:var(--surf);border-radius:6px;overflow:hidden}
+.fr .f{height:100%;background:var(--acc);border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-weight:700;font-size:14px;min-width:3.4em;transition:width .45s ease}
+.fr:nth-child(2) .f{background:color-mix(in srgb,var(--acc) 75%,var(--bg))}
+.fr:nth-child(3) .f{background:color-mix(in srgb,var(--acc) 55%,var(--bg))}
+@media(max-width:820px){.calc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="value"><div class="wrap">
+<h2>What winning back part of that traffic is worth</h2>
+<p class="note">Slide to change how much of the 22,637 recoverable visits IDFC wins and how the funnel converts. The defaults are guesses; swap in IDFC's own CPC and conversion rates.<sup><a href="#s7">7</a></sup></p>
+<div class="calc">
+<div class="ctl">
+<div><label for="cap">Share of recoverable traffic won <span id="capV"></span></label><input id="cap" type="range" min="10" max="100" step="5" value="40"></div>
+<div><label for="cpc">Paid-search cost per click <span id="cpcV"></span></label><input id="cpc" type="range" min="10" max="80" step="5" value="40"></div>
+<div><label for="cvr">Visit to application start <span id="cvrV"></span></label><input id="cvr" type="range" min="0.5" max="6" step="0.5" value="2.5"></div>
+<div><label for="acr">Application to account opened <span id="acrV"></span></label><input id="acr" type="range" min="10" max="60" step="5" value="35"></div>
+</div>
+<div><div class="big num" id="oR"></div><div class="bigl">a month you'd otherwise pay Google Ads for</div>
+<div class="fn" id="fn"></div></div>
+</div>
+<div class="src">Recoverable visits are the leading bank's traffic on each keyword where IDFC ranks 4th or lower, minus IDFC's own.<sup><a href="#s1">1</a></sup> Bar lengths use a square-root scale so small numbers stay visible.</div>
+</div></section>
+
+<style>
+.cl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:20px}
+.cbars{display:grid;gap:4px}
+.cb{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;border:0;background:none;text-align:left;padding:7px 8px;border-radius:8px;font-size:14px;min-height:46px}
+.cb:hover{background:var(--surf)}
+.cb[aria-pressed=true]{background:var(--acc2)}
+.cb .t{height:16px;background:var(--surf);border-radius:4px;overflow:hidden;position:relative}
+.cb .f{height:100%;width:0;background:var(--bar);transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.cb[aria-pressed=true] .f{background:var(--acc)}
+.cb .n{text-align:right}
+.det ul{padding-left:18px;margin:6px 0 12px;font-size:14px}
+.det li{margin:3px 0}
+.build{background:var(--acc2);border-radius:8px;padding:12px 14px;font-size:14px}
+.build b{color:var(--acc)}
+@media(max-width:820px){.cl{grid-template-columns:minmax(0,1fr)}.cb{grid-template-columns:minmax(0,1fr) 4.5em}.cb .t{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band" id="clusters"><div class="wrap">
+<h2>Opening terms and learner questions make up 82% of the gap</h2>
+<p class="note">All 466 keywords where IDFC is missing or weak, grouped by who is searching. Bars show visits a month IDFC could win back. Click a group.</p>
+<div class="cl">
+<div><div class="cbars" id="cbars" role="group" aria-label="Gap clusters"></div>
+<div class="src">Ahrefs exports, 7 banks.<sup><a href="#s1">1</a></sup></div></div>
+<div class="det" id="cdet" aria-live="polite"></div>
+</div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:start;margin-top:20px}
+.sm.s3{grid-template-columns:7em repeat(4,minmax(0,1fr));margin-top:0}
+.topics{display:grid;gap:0;font-size:14px}
+.topics div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.topics em{font-style:normal;color:var(--mute);font-size:13px;text-align:right}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sm.s3{grid-template-columns:5.2em repeat(4,minmax(0,1fr))}.topics div{grid-template-columns:minmax(0,1fr)}.topics em{text-align:left}}
+</style>
+<section class="band" id="blog"><div class="wrap">
+<h2>IDFC's current-account posts pull 45 visits each. ICICI's pull 444.</h2>
+<p class="note">IDFC has 1,263 FinFirst posts but only 15 on current accounts, and those don't rank. Competitors also cover the questions business owners ask around the account: GST, MSME, overdraft, company setup.</p>
+<div class="two">
+<div><div class="sm s3" id="bsm" role="table" aria-label="Blog comparison"></div>
+<div class="src">Ahrefs top-pages exports for each bank's blog, 5 Dec 2026.<sup><a href="#s2">2</a></sup></div></div>
+<div><h3 style="margin-bottom:6px">Topics competitors win that IDFC doesn't cover</h3><div class="topics" id="topics"></div>
+<div class="src">Monthly visits per post, Ahrefs.<sup><a href="#s2">2</a></sup></div></div>
+</div>
+</div></section>
+
+<style>
+.dem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;min-width:9em}
+.dem .t{height:10px;background:var(--surf);border-radius:3px;overflow:hidden}
+.dem .f{height:100%;background:var(--dark);border-radius:3px}
+</style>
+<section class="band" id="tools"><div class="wrap">
+<div class="head"><div><h2>Not one IDFC business calculator ranks in the top 5</h2>
+<p class="note">HDFC's calculator section gets about 676,000 visits a month. IDFC's only business tool, the business-loan EMI calculator, sits at #6. A GST calculator alone has 368,000 searches a month and no bank in this set ranks for it.</p></div>
+<div class="seg" id="tSeg"><button aria-pressed="true" data-t="biz">Business tools</button><button aria-pressed="false" data-t="con">Consumer calculators</button></div></div>
+<div class="tbl scroll" style="max-height:none"><table><thead><tr id="tHead"></tr></thead><tbody id="tBody"></tbody></table></div>
+<div class="src">Competitor visits: Ahrefs calculator exports.<sup><a href="#s3">3</a></sup> IDFC ranks: OpenSEO<sup><a href="#s5">5</a></sup> and live Google checks.<sup><a href="#s6">6</a></sup> Search demand: DataForSEO.<sup><a href="#s4">4</a></sup> Bars use a log scale.</div>
+</div></section>
+
+<style>
+.ai{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(18px,3vw,48px);align-items:start;margin-top:20px}
+.waf{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:300px}
+.waf i{aspect-ratio:1;border-radius:3px;background:var(--surf);animation:pop .4s both;animation-delay:var(--d)}
+.waf i.on{background:var(--dark)}
+.wcap{font-size:14px;margin-top:10px;max-width:30ch}
+.wcap b{font:800 32px/1 "Inter Tight",Inter,sans-serif;display:block;margin-bottom:4px}
+.bars{display:grid;gap:10px}
+.br{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.5em;align-items:center;gap:10px;font-size:14px}
+.br .t{height:26px;background:var(--surf);border-radius:5px;overflow:hidden}
+.br .f{height:100%;width:0;background:var(--bar);border-radius:5px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.br.me{font-weight:700;color:var(--acc)}
+.br.me .f{background:var(--acc)}
+.br .n{text-align:right}
+.quote{margin-top:16px;padding:12px 14px;border-left:3px solid var(--acc);background:var(--surf);font-size:14px;border-radius:0 8px 8px 0}
+@media(max-width:820px){.ai{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="aeo"><div class="wrap">
+<h2>Google shows an AI answer on 91% of these searches, and it rarely quotes IDFC</h2>
+<div class="ai">
+<div><div class="waf" id="waf" role="img" aria-label="91 of 100 keywords show an AI Overview"></div>
+<div class="wcap"><b>91 in 100</b>category keywords show an AI Overview, covering 98% of the search volume.<sup><a href="#s1">1</a></sup></div></div>
+<div><h3 style="margin-bottom:12px">AI citations of each bank's current-account posts</h3><div class="bars" id="aBars"></div>
+<div class="quote">The most-quoted competitor pages each answer one plain question: HDFC's "current account without GST" (53 citations), ICICI's "how to open a current account" (52), Axis's "cash deposit limit" (20). IDFC has no page on any of the three.<sup><a href="#s2">2</a></sup></div>
+<div class="src">Ahrefs "AI responses: all platforms".<sup><a href="#s2">2</a></sup></div></div>
+</div>
+</div></section>
+
+<style>
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:13px 4px;display:flex;gap:10px;align-items:baseline;min-height:46px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";border:5px solid transparent;border-left-color:var(--mute);transform:translateY(1px);transition:transform .15s;flex:none}
+details[open] summary::before{transform:rotate(90deg) translateX(2px)}
+summary b{flex:1;font-weight:600}
+.pr{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pr.High{background:var(--acc2);color:var(--acc)}.pr.Medium{background:var(--surf);color:var(--ink)}.pr.Low{background:var(--surf);color:var(--mute)}
+details p{margin:0 0 12px 20px;font-size:15px;color:var(--mute);max-width:70ch}
+details p b{color:var(--ink);font-weight:600}
+.tally{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+</style>
+<section class="band" id="tech"><div class="wrap">
+<h2>Duplicate pages are splitting IDFC's ranking signals</h2>
+<p class="note">Found in the ranking data.<sup><a href="#s1">1</a></sup> Schema, canonicals and page speed still need a full crawl. Open a row for the evidence and the fix.</p>
+<div class="tally" id="tally"></div>
+<div id="techList"></div>
+</div></section>
+
+<style>
+.kg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:start;margin-top:20px}
+#kFig{min-height:330px}
+.ln{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 1.6s .2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.mo{border-top:3px solid var(--acc);padding-top:12px}
+.mo h3{font-size:16px}
+.mo .c{font:800 30px/1 "Inter Tight",Inter,sans-serif;margin:8px 0 2px}
+.mo .c span{font:500 13px Inter,sans-serif;color:var(--mute)}
+.mo p{font-size:14px;margin:8px 0 0;color:var(--mute)}
+.mo .ck{font-size:13px;font-weight:600;margin-top:8px}
+@media(max-width:900px){.kg{grid-template-columns:minmax(0,1fr)}.road{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.road{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="kpi"><div class="wrap">
+<h2>The target: 12,000 visits a month by March, more than HDFC gets today</h2>
+<p class="note">Organic current-account application starts are the main KPI; the rest show whether we're on track. Baselines are tool estimates until GA4 and Search Console access comes through.</p>
+<div class="kg">
+<div><div class="fig" id="kFig"><svg id="kc" role="img" aria-label="IDFC monthly organic traffic target from 3,967 now to 12,000 in month 4"></svg></div>
+<div class="src">Targets from the SEO-KPIs tab of the <a href="https://docs.google.com/spreadsheets/d/1L_LCA70IKSC2kzSe65CewxSZOh15C5sTxZ-FF_-A74o/edit">Google Sheet</a>. Competitor lines are today's Ahrefs estimates.</div></div>
+<div class="tbl scroll" style="max-height:none"><table><thead><tr><th>KPI</th><th class="r">Now</th><th class="r">Month 4</th></tr></thead><tbody id="kBody"></tbody></table></div>
+</div>
+<div class="road" id="road"></div>
+</div></section>
+
+<style>
+.srcs ol{padding-left:20px;font-size:14px;color:var(--mute);max-width:90ch}
+.srcs li{margin:6px 0}
+.srcs li:target{background:var(--acc2);border-radius:6px}
+.foot{font-size:13px;color:var(--mute);padding-block:20px 40px}
+</style>
+<section class="band srcs" id="sources"><div class="wrap">
+<h2>Sources and assumptions</h2>
+<ol>
+<li id="s1">Ahrefs Site Explorer organic-keyword exports (India, all subdomains) for idfcfirst.bank.in, hdfc.bank.in, icici.bank.in, axis.bank.in, kotak.bank.in, sbi.bank.in and bankofbaroda.bank.in, pulled 5 Dec 2026. Filtered to non-branded current-account keywords, 652 after removing duplicates. Traffic is Ahrefs' estimate.</li>
+<li id="s2">Ahrefs top-pages exports for the blogs of IDFC (FinFirst), HDFC, ICICI, Axis and SBI, 5 Dec 2026: visits, referring domains and "AI responses: all platforms" per URL.</li>
+<li id="s3">Ahrefs top-pages exports for the calculator sections of HDFC, ICICI and Axis, 5 Dec 2026.</li>
+<li id="s4">OpenSEO keyword metrics (DataForSEO, India, English), 5 and 6 Dec 2026: monthly search volume and keyword difficulty for the 100 plan keywords.</li>
+<li id="s5">OpenSEO ranked keywords for idfcfirst.bank.in and its /calculators/ section (DataForSEO, India), 5 Dec 2026.</li>
+<li id="s6">Live Google results (India, desktop, top 20) through OpenSEO for 32 keywords not in the Ahrefs exports, 6 Dec 2026. For 15 of them only the top 5 to 8 results could be read, so the rank shows as "Not in top N".</li>
+<li id="s7">Assumptions, not data: the CPC range and both conversion rates in the value calculator. Replace them with IDFC's paid-search and funnel numbers.</li>
+</ol>
+<p style="font-size:14px">More detail: <a href="https://claude.ai/artifact/HyCwP6fQ9irMDgjSEVVZoA">Gap audit and KPI case (doc)</a> and the <a href="https://docs.google.com/spreadsheets/d/1L_LCA70IKSC2kzSe65CewxSZOh15C5sTxZ-FF_-A74o/edit">keyword and KPI sheet</a>.</p>
+</div></section>
+<footer class="foot wrap">Prepared for IDFC FIRST Bank, current accounts SEO and AEO engagement, December 2026.</footer>
+
+<script>
+{
+const KW=[["TOFU", "T1", "Current account fundamentals", "what is current account", 5400, 5, "Not in top 100", "", "What is a current account? Meaning, features & who needs one", "Blog (pillar)"], ["TOFU", "T1", "Current account fundamentals", "current account meaning", 5400, 4, 7, "", "Current account meaning, explained with examples", "Blog (refresh existing)"], ["TOFU", "T1", "Current account fundamentals", "difference between current account and savings account", 8100, 0, "Not in top 100", "", "Current account vs savings account: 10 differences (with table)", "Blog (refresh + move)"], ["TOFU", "T1", "Current account fundamentals", "types of current account", 1300, 0, "Not in top 100", "", "Types of current accounts in India and which suits you", "Blog (merge 2 posts)"], ["TOFU", "T1", "Current account fundamentals", "benefits of current account", 1900, 0, "Not in top 100", "", "12 benefits of a current account for businesses", "Blog"], ["TOFU", "T1", "Current account fundamentals", "features of current account", 590, 5, "Not in top 100", "", "Key features of a current account", "Blog"], ["TOFU", "T1", "Current account fundamentals", "interest on current account", 720, 8, 1, "AIO", "Do current accounts earn interest? Rules & sweep options", "Blog"], ["TOFU", "T1", "Current account fundamentals", "what is business account", 210, 0, "Not in top 100", "", "What is a business bank account?", "Blog"], ["TOFU", "T1", "Current account fundamentals", "how many current accounts can i have", 140, null, "Not in top 6", "", "How many current accounts can a business hold?", "Blog"], ["TOFU", "T1", "Current account fundamentals", "current account", 33100, 20, "Not in top 100", "", "Current account hub: variants, charges, eligibility, apply", "Landing page (hub rebuild)"], ["TOFU", "T2", "Hindi & regional explainers", "current account kya hota hai", 5400, 0, "Not in top 100", "", "Current account kya hota hai? Poori jaankari", "Blog (Hindi)"], ["TOFU", "T2", "Hindi & regional explainers", "current account in hindi", 2400, 0, "Not in top 100", "", "Current account in Hindi: fayde, niyam aur documents", "Blog (Hindi)"], ["TOFU", "T2", "Hindi & regional explainers", "current account meaning in hindi", 1600, 0, "Not in top 100", "", "करंट अकाउंट का मतलब और उपयोग", "Blog (Hindi)"], ["TOFU", "T2", "Hindi & regional explainers", "current account me kitna paisa rakh sakte hai", 590, 0, "Not in top 100", "", "Current account mein kitna paisa rakh sakte hain? Limit aur niyam", "Blog (Hindi)"], ["TOFU", "T2", "Hindi & regional explainers", "current account kaise khole", 210, 47, "Not in top 100", "", "Current account kaise khole: online process step by step", "Blog (Hindi)"], ["TOFU", "T2", "Hindi & regional explainers", "current account meaning in tamil", 720, 0, "Not in top 100", "", "Current account meaning in Tamil", "Blog (Tamil)"], ["TOFU", "T2", "Hindi & regional explainers", "current account meaning in bengali", 480, 0, "Not in top 100", "", "Current account meaning in Bengali", "Blog (Bengali)"], ["TOFU", "T2", "Hindi & regional explainers", "current account meaning in kannada", 390, 0, "Not in top 100", "", "Current account meaning in Kannada", "Blog (Kannada)"], ["TOFU", "T2", "Hindi & regional explainers", "current account meaning in malayalam", 390, 3, "Not in top 100", "", "Current account meaning in Malayalam", "Blog (Malayalam)"], ["TOFU", "T2", "Hindi & regional explainers", "current account meaning in telugu", 260, 0, "Not in top 100", "", "Current account meaning in Telugu", "Blog (Telugu)"], ["TOFU", "T3", "Business-owner essentials", "udyam registration", 2740000, 0, "Not in top 20", "", "Udyam registration: step-by-step guide + bank benefits", "Blog (refresh existing)"], ["TOFU", "T3", "Business-owner essentials", "msme registration", 368000, 21, "Not in top 7", "", "MSME registration online: documents, process, benefits", "Blog"], ["TOFU", "T3", "Business-owner essentials", "gst registration", 135000, 37, "Not in top 7", "", "GST registration for small businesses: complete guide", "Blog"], ["TOFU", "T3", "Business-owner essentials", "gst registration documents", 8100, 0, "Not in top 6", "", "Documents required for GST registration (by entity)", "Blog"], ["TOFU", "T3", "Business-owner essentials", "how to pay gst online", 720, 0, "Not in top 7", "", "How to pay GST online from your current account", "Blog"], ["TOFU", "T3", "Business-owner essentials", "what is cin number", 6600, 3, "Not in top 6", "", "What is a CIN number? Format & where to find it", "Blog"], ["TOFU", "T3", "Business-owner essentials", "llp vs pvt ltd", 4400, 0, "Not in top 6", "", "LLP vs Pvt Ltd: which structure suits your business?", "Blog"], ["TOFU", "T3", "Business-owner essentials", "business pan card", 6600, 4, "Not in top 20", "", "Business PAN card: who needs it and how to apply", "Blog"], ["TOFU", "T3", "Business-owner essentials", "msme meaning", 6600, 0, "Not in top 20", "", "MSME meaning & classification (micro, small, medium)", "Blog"], ["TOFU", "T3", "Business-owner essentials", "working capital management", 4400, 12, "Not in top 20", "", "Working capital management for small businesses", "Blog"], ["MOFU", "M1", "Rules, limits & charges", "cash deposit limit in current account", 1000, 0, "Not in top 100", "", "Cash deposit limit in a current account (income-tax rules)", "Blog"], ["MOFU", "M1", "Rules, limits & charges", "current account transaction limit", 1300, 1, "Not in top 100", "", "Current account transaction limits: NEFT, RTGS, UPI, cash", "Blog"], ["MOFU", "M1", "Rules, limits & charges", "current account cash withdrawal limit", 590, 0, "Not in top 100", "", "Cash withdrawal limit from a current account", "Blog"], ["MOFU", "M1", "Rules, limits & charges", "current account minimum balance", 9900, 8, 1, "AIO", "Current account minimum balance: AMB/AQB explained", "Blog + hub section"], ["MOFU", "M1", "Rules, limits & charges", "current account charges", 720, 12, "Not in top 100", "", "Current account charges explained: what you actually pay", "Blog"], ["MOFU", "M1", "Rules, limits & charges", "amb meaning", 1000, 0, 1, "", "AMB meaning: average monthly balance for current accounts", "Blog (refresh existing)"], ["MOFU", "M1", "Rules, limits & charges", "current account without gst", 720, 0, "Not in top 100", "", "Can you open a current account without GST?", "Blog"], ["MOFU", "M1", "Rules, limits & charges", "is gst mandatory for current account", 170, 0, "Not in top 100", "", "Is GST mandatory to open a current account?", "FAQ section"], ["MOFU", "M1", "Rules, limits & charges", "folio charges in current account", 110, 47, "Not in top 100", "", "What are folio charges in a current account?", "Blog"], ["MOFU", "M1", "Rules, limits & charges", "how to close current account", 210, 0, 1, "AIO", "How to close a current account (with letter format)", "Blog (replace PDF ranking)"], ["MOFU", "M2", "Which account fits my business", "individual current account", 2900, 30, "Not in top 100", "", "Individual current account: who can open & benefits", "Landing page"], ["MOFU", "M2", "Which account fits my business", "zero balance current account for proprietorship", 1600, 30, 5, "", "Zero balance current account for sole proprietors", "Landing page"], ["MOFU", "M2", "Which account fits my business", "partnership current account", 720, 15, "Not in top 100", "", "Current account for partnership firms", "Landing page section"], ["MOFU", "M2", "Which account fits my business", "llp current account", 140, null, 5, "", "Current account for LLPs", "Landing page section"], ["MOFU", "M2", "Which account fits my business", "msme current account", 210, 0, "Not in top 100", "", "Current account for MSMEs", "Landing page"], ["MOFU", "M2", "Which account fits my business", "startup current account", 590, 0, 1, "AIO", "Startup current account (consolidate duplicate URLs)", "Landing page (fix)"], ["MOFU", "M2", "Which account fits my business", "corporate current account", 110, null, "Not in top 100", "", "Corporate current account for Pvt Ltd companies", "Landing page section"], ["MOFU", "M2", "Which account fits my business", "current account for freelancers", 70, null, "Not in top 5", "", "Current account for freelancers and consultants", "Blog"], ["MOFU", "M2", "Which account fits my business", "joint current account", 140, 50, "Not in top 100", "", "Joint current account: who can open & how it works", "Blog"], ["MOFU", "M2", "Which account fits my business", "current account for doctors", 20, null, "Not checked", "", "Current account for doctors & clinics", "Blog"], ["MOFU", "M3", "Facilities & payments", "what is overdraft", 3600, 9, "Not in top 20", "", "What is an overdraft facility for businesses?", "Blog"], ["MOFU", "M3", "Facilities & payments", "cash credit vs overdraft", 720, 0, "Not in top 20", "", "Cash credit vs overdraft: which suits your business?", "Blog"], ["MOFU", "M3", "Facilities & payments", "od facility in current account", 10, null, 19, "", "Overdraft facility in a current account", "Blog"], ["MOFU", "M3", "Facilities & payments", "auto sweep facility in current account", 40, 47, 1, "AIO", "Auto sweep in a current account (refresh)", "Blog (refresh existing)"], ["MOFU", "M3", "Facilities & payments", "mdr charges", 18100, 0, 6, "", "MDR charges explained for merchants (2026 UPI rules)", "Blog (refresh existing)"], ["MOFU", "M3", "Facilities & payments", "upi for current account", 320, 0, "Not in top 6", "", "How to use UPI with a current account", "Blog"], ["MOFU", "M3", "Facilities & payments", "rtgs charges", 12100, 0, "Not in top 20", "", "RTGS & NEFT charges for current accounts", "Blog"], ["MOFU", "M3", "Facilities & payments", "cash management services", 110000, 0, 14, "", "Cash management services for SMEs", "Blog (refresh existing)"], ["MOFU", "M3", "Facilities & payments", "debit card for current account", 70, 8, "Not in top 100", "", "Business debit card for current account holders", "Blog"], ["MOFU", "M3", "Facilities & payments", "current account cheque book", 390, 0, 10, "", "Current account cheque book: request, charges, limits", "Blog"], ["MOFU", "M4", "Business tools & calculators", "gst calculator", 368000, 14, "Not in top 8", "", "GST calculator (CGST/SGST/IGST)", "Tool"], ["MOFU", "M4", "Business tools & calculators", "business loan emi calculator", 9900, 33, 6, "", "Business loan EMI calculator (upgrade)", "Tool (upgrade existing)"], ["MOFU", "M4", "Business tools & calculators", "od interest calculator", 2400, 0, "Not in top 6", "", "Overdraft interest calculator", "Tool"], ["MOFU", "M4", "Business tools & calculators", "average monthly balance calculator", 590, 0, 5, "", "Current account AMB & charges calculator", "Tool"], ["MOFU", "M4", "Business tools & calculators", "tds calculator", 8100, 0, "Not in top 20", "", "TDS calculator for businesses", "Tool"], ["MOFU", "M4", "Business tools & calculators", "gst interest calculator", 3600, 0, "Not in top 6", "", "GST interest calculator", "Tool"], ["MOFU", "M4", "Business tools & calculators", "gst late fee calculator", 1900, 0, "Not in top 6", "", "GST late fee calculator", "Tool"], ["MOFU", "M4", "Business tools & calculators", "business loan eligibility calculator", 590, 6, "Not in top 6", "", "Business loan eligibility calculator", "Tool"], ["MOFU", "M4", "Business tools & calculators", "overdraft calculator", 590, 0, "Not in top 20", "", "Overdraft calculator (same tool as OD interest)", "Tool (same page as OD)"], ["MOFU", "M4", "Business tools & calculators", "profit margin calculator", 2400, 32, "Not checked", "", "Profit margin calculator for small businesses", "Tool"], ["BOFU", "B1", "Compare & choose", "zero balance current account", 14800, 20, 1, "AIO", "Zero balance current account: compare options", "Landing page (defend)"], ["BOFU", "B1", "Compare & choose", "best bank for current account", 2400, 9, 1, "AIO", "How to choose the best bank for a current account", "Comparison page"], ["BOFU", "B1", "Compare & choose", "best current account in india", 1000, 12, 1, "AIO", "Best current accounts in India: criteria-led comparison", "Comparison page"], ["BOFU", "B1", "Compare & choose", "which bank is best for current account", 1600, 21, 1, "AIO", "Which bank is best for a current account? Decision guide", "Comparison page section"], ["BOFU", "B1", "Compare & choose", "best current account for small business", 720, 13, 11, "", "Best current account for small businesses", "Comparison page section"], ["BOFU", "B1", "Compare & choose", "best current account for startups", 140, 0, 1, "AIO", "Best current account for startups", "Comparison page section"], ["BOFU", "B1", "Compare & choose", "digital current account", 1600, 30, "Not in top 100", "", "Digital current account: open online in minutes", "Landing page"], ["BOFU", "B1", "Compare & choose", "lowest minimum balance current account", 210, 67, 5, "", "Lowest minimum balance current accounts", "Comparison page section"], ["BOFU", "B1", "Compare & choose", "which bank gives interest on current account", 110, 72, 1, "AIO", "Which banks pay interest on current accounts?", "FAQ section"], ["BOFU", "B1", "Compare & choose", "best bank for business account", 390, 8, 1, "AIO", "Best bank for a business account", "Comparison page section"], ["BOFU", "B2", "Open a current account online", "current account opening", 18100, 22, "Not in top 100", "", "Open a current account: online process & checklist", "Landing page (hub)"], ["BOFU", "B2", "Open a current account online", "open current account online", 18100, 20, "Not in top 100", "", "Open current account online", "Landing page (hub)"], ["BOFU", "B2", "Open a current account online", "online current account opening", 18100, 20, "Not in top 100", "", "Online current account opening: step by step", "Hub section"], ["BOFU", "B2", "Open a current account online", "zero balance current account opening online", 5400, 18, 1, "AIO", "Open a zero balance current account online", "Landing page"], ["BOFU", "B2", "Open a current account online", "instant current account opening", 1600, 42, 1, "AIO", "Instant current account opening (video KYC)", "Landing page section"], ["BOFU", "B2", "Open a current account online", "apply for current account", 140, 54, 10, "", "Apply for a current account", "Apply flow / CTA"], ["BOFU", "B2", "Open a current account online", "open business account online", 590, 24, 1, "AIO", "Open a business account online", "Landing page section"], ["BOFU", "B2", "Open a current account online", "how to open current account", 1900, 23, "Not in top 100", "", "How to open a current account: 5 steps", "Blog"], ["BOFU", "B2", "Open a current account online", "individual current account opening online", 720, 42, "Not in top 100", "", "Open an individual current account online", "Landing page section"], ["BOFU", "B2", "Open a current account online", "current account opening minimum balance", 720, 34, 1, "AIO", "Minimum balance to open a current account", "FAQ section"], ["BOFU", "B3", "Documents & eligibility", "current account opening documents", 5400, 5, 1, "AIO", "Current account opening documents (all entities)", "Product page (merge 3 posts)"], ["BOFU", "B3", "Documents & eligibility", "current account opening documents proprietorship", 390, 0, 1, "AIO", "Documents for proprietorship current account", "Product page tab"], ["BOFU", "B3", "Documents & eligibility", "partnership current account documents", 140, 0, 1, "AIO", "Documents for partnership firm current account", "Product page tab"], ["BOFU", "B3", "Documents & eligibility", "llp current account documents", 140, null, 11, "", "Documents for LLP current account", "Product page tab"], ["BOFU", "B3", "Documents & eligibility", "pvt ltd current account documents", 90, 48, "Not in top 100", "", "Documents for Pvt Ltd current account", "Product page tab"], ["BOFU", "B3", "Documents & eligibility", "current account eligibility", 170, 47, 1, "AIO", "Current account eligibility by entity type", "Product page section"], ["BOFU", "B3", "Documents & eligibility", "current account kyc documents", 140, null, "Not in top 100", "", "KYC documents for a current account", "Product page section"], ["BOFU", "B3", "Documents & eligibility", "current account opening form", 260, 0, "Not in top 100", "", "Current account opening form (download + online)", "Product page section"], ["BOFU", "B3", "Documents & eligibility", "current account opening charges", 320, 16, 1, "AIO", "Current account opening charges", "FAQ section"], ["BOFU", "B3", "Documents & eligibility", "huf current account", 170, 47, 1, "AIO", "Current account for HUFs: documents & process", "Product page tab"]];
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const grow=root=>requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%')));
+const segs=(id,fn)=>{const s=document.getElementById(id);s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset)})};
+const st=r=>typeof r[6]==='number'?(r[6]<=3?'top':r[6]<=20?'mid':'no'):'no';
+const rankTxt=r=>typeof r[6]==='number'?'#'+r[6]+(r[7]?' (AI Overview)':''):String(r[6]).replace(/^N/,'n');
+
+/* hero */
+const B=[["Axis",21855,453,352,14350],["Bank of Baroda",10903,405,257,10139],["HDFC",10704,480,381,4232],["Kotak",8700,518,324,3880],["ICICI",6740,396,309,3358],["IDFC FIRST",3967,246,182,2305],["SBI",1955,107,69,1341]];
+const tot=B.reduce((s,b)=>s+b[1],0);
+const band=document.getElementById('band');
+band.innerHTML=B.map(b=>{const p=b[1]/tot*100;return `<i class="${b[0].startsWith('IDFC')?'me':''}" data-w="${p.toFixed(2)}" title="${esc(b[0])}: ${p.toFixed(1)}%">${p>=9?esc(b[0])+' '+p.toFixed(0)+'%':''}</i>`}).join('');
+document.getElementById('leg').innerHTML=B.map(b=>`<span class="${b[0].startsWith('IDFC')?'me':''}"><b>${esc(b[0])}</b> ${(b[1]/tot*100).toFixed(1)}%</span>`).join('');
+grow(band);
+const smDraw=(el,cols,rows,lw)=>{const mx=cols.map((c,i)=>Math.max(...rows.map(r=>r[i+1])));let h=`<div class="h" role="columnheader"></div>`+cols.map(c=>`<div class="h" role="columnheader">${esc(c)}</div>`).join('');rows.forEach(r=>{const me=r[0].startsWith('IDFC')?' me':'';h+=`<div class="l${me}" role="rowheader">${esc(window.innerWidth<600&&lw?lw(r[0]):r[0])}</div>`+cols.map((c,i)=>`<div class="c${me}" role="cell"><div class="t"><div class="f" data-w="${(r[i+1]/mx[i]*100).toFixed(1)}"></div></div><span class="v num">${fmt(r[i+1])}</span></div>`).join('')});el.innerHTML=h;grow(el)};
+const short=n=>n.replace('Bank of Baroda','BoB').replace('IDFC FIRST','IDFC');
+smDraw(document.getElementById('sm'),['Organic visits/mo','Keywords in top 10','AI Overview citations','Best page visits/mo'],B,short);
+
+/* opportunity map */
+const isQW=r=>r[5]!=null&&r[5]<=20&&r[4]>=1000&&st(r)!=='top';
+const QW=KW.filter(r=>isQW(r)&&r[1]!=='T3').sort((a,b)=>b[4]-a[4]);
+document.getElementById('qwN').textContent=KW.filter(isQW).length;
+document.getElementById('qw').innerHTML=QW.slice(0,7).map(r=>`<li><b>${esc(r[3])}</b><span class="num">${fmt(r[4])}/mo</span><span>KD ${r[5]} · IDFC ${esc(rankTxt(r))}</span></li>`).join('');
+const nNull=KW.filter(r=>r[5]==null).length;
+document.getElementById('kdNull').textContent=nNull+' keywords with no KD score are not plotted.';
+const sc=document.getElementById('sc'),info=document.getElementById('scInfo');let SF='ALL';
+const lg=v=>Math.log10(Math.max(v,10));
+const drawSc=()=>{const W=sc.clientWidth,H=sc.clientHeight,m={l:40,r:14,t:26,b:38},iw=W-m.l-m.r,ih=H-m.t-m.b;const x=v=>m.l+(lg(v)-1)/(6.6-1)*iw,y=k=>m.t+(1-k/80)*ih;let s='';
+const x0=x(1000),y0=y(20);s+=`<rect x="${x0}" y="${y0}" width="${W-m.r-x0}" height="${y(0)-y0}" fill="var(--acc2)" rx="6"/>`;
+[0,20,40,60,80].forEach(k=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(k)}" y2="${y(k)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(k)+4}" text-anchor="end">${k}</text>`});
+const xt=[[10,'10'],[100,'100'],[1000,'1k'],[1e4,'10k'],[1e5,'100k'],[1e6,'1M']];xt.forEach(([v,l],i)=>{if(W<520&&i%2)return;s+=`<text x="${x(v)}" y="${H-m.b+20}" text-anchor="middle">${l}</text>`});
+s+=`<text x="${W-m.r}" y="${H-4}" text-anchor="end">Searches a month (log scale)</text><text x="${m.l-8}" y="12" text-anchor="end">KD</text>`;
+s+=`<text x="${W-m.r-8}" y="${y0-8}" text-anchor="end" style="fill:var(--acc);font-weight:600">${W<520?'Easy wins':'Easy wins: KD 20 or lower, 1,000+ searches'}</text>`;
+const pts=KW.map((r,i)=>[r,i]).filter(([r])=>r[5]!=null);const rad=W<520?5:6.5;
+pts.forEach(([r,i])=>{const c=st(r),on=SF==='ALL'||r[0]===SF;const fill=c==='top'?'var(--acc)':c==='mid'?'var(--mid)':'var(--bg)';const stroke=c==='no'?'var(--mute)':fill;s+=`<circle class="dot" data-i="${i}" tabindex="0" cx="${x(r[4]).toFixed(1)}" cy="${y(r[5]).toFixed(1)}" r="${on?rad:3}" fill="${fill}" stroke="${stroke}" stroke-width="1.5" opacity="${on?1:.18}"><title>${esc(r[3])}</title></circle>`});
+sc.innerHTML=s};
+const showDot=e=>{const d=e.target.closest('.dot');if(!d)return;const r=KW[+d.dataset.i];info.innerHTML=`<b>${esc(r[3])}</b>: ${fmt(r[4])} searches/mo, KD ${r[5]}, IDFC ${esc(rankTxt(r))}. Plan: ${esc(r[8])} (${esc(r[0])}).`};
+['mouseover','click','focusin'].forEach(ev=>sc.addEventListener(ev,showDot));
+const roSc=new ResizeObserver(drawSc);roSc.observe(sc);
+segs('scSeg',d=>{SF=d.f;drawSc()});
+
+/* waffle */
+const CLU=[...new Set(KW.map(r=>r[1]))];
+const wf=document.getElementById('wf'),wdet=document.getElementById('wdet');let lastF='';
+wf.innerHTML=CLU.map((c,ci)=>{const rs=KW.map((r,i)=>[r,i]).filter(([r])=>r[1]===c).sort((a,b)=>b[0][4]-a[0][4]);const r0=rs[0][0];const top=rs.filter(([r])=>st(r)==='top').length;const vol=rs.reduce((s,[r])=>s+r[4],0);let pre='';if(r0[0]!==lastF){pre=`<div class="fun">${r0[0]}</div>`;lastF=r0[0]}
+return pre+`<div class="wr"><div class="lab"><b>${esc(c)} ${esc(r0[2])}</b><span class="num">${fmt(vol)} searches/mo</span></div><div class="cells">${rs.map(([r,i],k)=>`<button class="cell ${st(r)}" data-i="${i}" aria-pressed="false" aria-label="${esc(r[3])}" title="${esc(r[3])}" style="--d:${(ci*60+k*25)}ms"></button>`).join('')}</div><div class="n"><b>${top}</b>/10 top 3</div></div>`}).join('');
+const showW=i=>{const r=KW[i];wf.querySelectorAll('.cell').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));wdet.innerHTML=`<span class="pill">${esc(r[0])} · ${esc(r[1])} ${esc(r[2])}</span><div class="k">${esc(r[3])}</div><div class="dl"><div><b class="num">${fmt(r[4])}</b><span>searches/mo</span></div><div><b class="num">${r[5]??'n/a'}</b><span>keyword difficulty</span></div><div><b class="num rk ${st(r)}">${typeof r[6]==='number'?'#'+r[6]:'None'}</b><span>${typeof r[6]==='number'?(r[7]?'AI Overview citation':'organic rank'):esc(r[6])}</span></div></div><h3 style="font-size:15px">What we'd publish</h3><p style="margin:4px 0 0;font-size:15px">${esc(r[8])}</p><p class="sub" style="margin-top:4px">${esc(r[9])}</p>`};
+wf.addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)showW(+b.dataset.i)});
+showW(KW.findIndex(r=>r[3]==='current account opening'));
+
+/* table */
+let F='ALL',R='all',Q='',S=[4,-1];const tb=document.getElementById('tb');
+const draw=()=>{let rs=KW.filter(r=>(F==='ALL'||r[0]===F)&&(R==='all'||st(r)===R)&&(!Q||(r[3]+' '+r[2]+' '+r[8]).toLowerCase().includes(Q)));const k=S[0];rs=rs.slice().sort((a,b)=>{let p=a[k],q=b[k];if(k===6){p=typeof p==='number'?p:999;q=typeof q==='number'?q:999}if(p==null)p=-1;if(q==null)q=-1;return (p>q?1:p<q?-1:0)*S[1]});
+tb.innerHTML=rs.map(r=>`<tr><td><span class="pill">${r[0]}</span></td><td>${esc(r[3])}<span class="sub">${esc(r[1]+' '+r[2])}</span></td><td class="r num">${fmt(r[4])}</td><td class="r num">${r[5]??'n/a'}</td><td class="r"><span class="rk ${st(r)}">${typeof r[6]==='number'?'#'+r[6]:esc(r[6])}</span>${r[7]?'<span class="sub">AI Overview</span>':''}</td><td class="hide-s">${esc(r[8])}<span class="sub">${esc(r[9])}</span></td></tr>`).join('')||'<tr><td colspan="6">No keywords match.</td></tr>';document.getElementById('cnt').textContent=rs.length+' of 100 keywords shown.'};
+segs('fSeg',d=>{F=d.f;draw()});segs('rSeg',d=>{R=d.r;draw()});
+document.getElementById('q').addEventListener('input',e=>{Q=e.target.value.trim().toLowerCase();draw()});
+document.querySelectorAll('#grid th').forEach(th=>th.addEventListener('click',()=>{const k=+th.dataset.k;S=[k,S[0]===k?-S[1]:(k===4?-1:1)];draw()}));
+draw();
+
+/* value */
+const ids=['cap','cpc','cvr','acr'];const fn=document.getElementById('fn');
+const calc=()=>{const [cap,cpc,cvr,acr]=ids.map(i=>+document.getElementById(i).value);document.getElementById('capV').textContent=cap+'%';document.getElementById('cpcV').textContent='₹'+cpc;document.getElementById('cvrV').textContent=cvr+'%';document.getElementById('acrV').textContent=acr+'%';const v=22637*cap/100,a=v*cvr/100,o=a*acr/100,r=v*cpc;document.getElementById('oR').textContent=r>=1e5?'₹'+(r/1e5).toFixed(1)+' lakh':'₹'+fmt(r);const rows=[['Extra visits/mo',v],['Application starts',a],['Accounts opened',o]];fn.innerHTML=rows.map(([l,n])=>`<div class="fr"><span>${l}</span><div class="t"><div class="f num" style="width:${Math.max(Math.sqrt(n/22637)*100,8).toFixed(1)}%">${fmt(n)}</div></div></div>`).join('')};
+ids.forEach(i=>document.getElementById(i).addEventListener('input',calc));calc();
+
+/* gap clusters */
+const CL=[
+{n:'Core: opening, documents and charges',kw:194,vol:70010,miss:167,rec:12929,low:125,share:2.0,lead:'Axis, HDFC, ICICI',top:['current account: 34,000/mo, not in top 100','current account opening: 6,300, not in top 100','open current account online: 4,700, not in top 100','online current account opening: 3,700, not in top 100','how to open current account: 1,400, not in top 100'],why:'IDFC\'s hub ranks for 22 keywords. Axis\'s ranks for 211 and gets about 14,350 visits a month.',build:'Rebuild the hub with a variant comparison table, AMB and charges, eligibility by entity, the online opening flow and 12 FAQs with schema.'},
+{n:'Learners: what is, vs, types',kw:116,vol:40910,miss:100,rec:5721,low:111,share:0.6,lead:'HDFC, ICICI',top:['current account meaning: 7,500, IDFC #7 with 6 visits','what is current account: 6,000, not in top 100','current vs savings, all versions: about 14,000, not in top 100','types of current account: 800, not in top 100','benefits of current account: 600, not in top 100'],why:'HDFC gets 966 visits a month from "current account meaning" alone.',build:'Four pillar explainers: what it is, current vs savings, types, and benefits and features.'},
+{n:'Hindi and regional',kw:39,vol:9700,miss:38,rec:1407,low:39,share:0.1,lead:'HDFC',top:['current account kya hota hai: 3,100, not in top 100','current account in hindi: 1,800','current account meaning in hindi: 700','current account me kitna paisa rakh sakte hai: 300','meaning in Tamil, Bengali, Kannada, Malayalam: 1,900 combined'],why:'IDFC has no Hindi or regional pages. HDFC runs a /hindi/blogs section. KD is 0 on all 39.',build:'A Hindi section with hreflang: the four pillars plus the hub FAQ, then one Tamil and one Bengali pilot.'},
+{n:'Sole proprietors, freelancers, individuals',kw:20,vol:5720,miss:11,rec:1044,low:5,share:4.0,lead:'ICICI, Axis',top:['individual current account: 2,200, not in top 100','zero balance current account for proprietorship: 1,000, IDFC #5','current account without gst: 500, not in top 100','individual current account opening online: 350, not in top 100'],why:'HDFC\'s "current account without GST" post has 53 AI citations.',build:'A proprietorship and individual page, plus posts on opening without GST and accounts for freelancers.'},
+{n:'Traders and cash-heavy merchants',kw:59,vol:6170,miss:56,rec:800,low:56,share:0.2,lead:'HDFC, Axis',top:['cash deposit limit in current account: 800','current account transaction limit: 800','current account limit: 450','current account cash withdrawal limit: 350','current account limit per day: 250'],why:'56 of the 59 have KD 10 or lower and IDFC ranks for none.',build:'One "current account limits explained" post with a table, and a high-cash variant page if IDFC offers one.'},
+{n:'MSMEs and small businesses',kw:24,vol:1570,miss:16,rec:367,low:13,share:7.3,lead:'HDFC, BoB',top:['best current account for small business: 500, IDFC #11','msme current account: 250, not in top 100','business account in bank: 250, not in top 100'],why:'HDFC\'s overdraft post gets about 3,285 visits a month. IDFC has no business overdraft explainer.',build:'An MSME landing page with overdraft, cash credit and Udyam posts around it.'},
+{n:'Startups and new businesses',kw:6,vol:1910,miss:2,rec:238,low:1,share:19.2,lead:'ICICI, HDFC',top:['digital current account: 1,100, not in top 100','instant current account opening online: 400, IDFC #10','open new current account: 150, IDFC #11'],why:'IDFC\'s strongest group, but its traffic is split across two duplicate startup URLs.',build:'Merge the two URLs and add a digital or instant opening section.'},
+{n:'Partnerships, LLPs, companies',kw:8,vol:670,miss:5,rec:131,low:6,share:3.4,lead:'ICICI, HDFC',top:['corporate current account: 150','partnership current account: 150','llp current account documents: 150, IDFC #11','pvt ltd current account documents: 80'],why:'Small and easy. Competitors win these with document lists for each entity type.',build:'Entity tabs (partnership, LLP, Pvt Ltd, trust) on the documentation page.'}];
+const mxR=Math.max(...CL.map(c=>c.rec));const cb=document.getElementById('cbars'),cd=document.getElementById('cdet');
+cb.innerHTML=CL.map((c,i)=>`<button class="cb" data-i="${i}" aria-pressed="${i===0}"><span>${esc(c.n)}</span><div class="t"><div class="f" data-w="${(c.rec/mxR*100).toFixed(1)}"></div></div><span class="n num">${fmt(c.rec)}</span></button>`).join('');grow(cb);
+const showC=i=>{const c=CL[i];cb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));cd.innerHTML=`<h3>${esc(c.n)}</h3><div class="dl" style="margin-top:12px"><div><b class="num">${fmt(c.rec)}</b><span>visits/mo to win back</span></div><div><b class="num">${c.share}%</b><span>IDFC's share today</span></div><div><b class="num">${c.miss}/${c.kw}</b><span>keywords not ranking</span></div></div><p class="sub" style="margin:0 0 10px">${fmt(c.vol)} searches/mo, ${c.low} with KD 10 or lower, led by ${esc(c.lead)}</p><h3 style="font-size:15px">Biggest missing keywords</h3><ul>${c.top.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p style="font-size:14px;color:var(--mute);margin:0 0 10px">${esc(c.why)}</p><div class="build"><b>Build:</b> ${esc(c.build)}</div>`};
+cb.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showC(+b.dataset.i)});showC(0);
+
+/* blog */
+const BL=[["ICICI",29,12885,444,238],["HDFC",22,8557,389,242],["Axis",32,2174,68,119],["IDFC FIRST",15,671,45,16]];
+smDraw(document.getElementById('bsm'),['Posts','Visits/mo','Visits per post','AI citations'],BL,short);
+const TP=[["Current account vs savings account","ICICI 4,436 vs IDFC 185"],["What is an overdraft","Axis 3,353, HDFC 3,285, IDFC none"],["Current account opening documents","HDFC 2,634 vs IDFC about 50 over 3 posts"],["MSME and Udyam registration","HDFC 2,415, IDFC #11"],["GST how-tos: paying, documents, returns","Axis 4,906 and 832, IDFC 32"],["What is a current account","ICICI 1,876 vs IDFC 9"],["CIN, LLP vs Pvt Ltd, business PAN","HDFC 818 and 366, Axis 663 and 476"],["Cash deposit limit, without GST, charges","Axis 302, HDFC 203 and 180, IDFC none"]];
+document.getElementById('topics').innerHTML=TP.map(t=>`<div><span>${esc(t[0])}</span><em class="num">${esc(t[1])}</em></div>`).join('');
+
+/* tools */
+const TB={biz:{h:['Tool','Who wins it now','Searches/mo','IDFC today'],r:[['GST calculator','No bank in this set ranks',368000,'368,000','Not in top 8'],['Business loan EMI calculator','HDFC, about 15,400 visits (#1)',9900,'9,900','#6'],['TDS calculator','No bank in this set ranks',8100,'8,100','Not in top 20'],['GST interest calculator','No bank in this set ranks',3600,'3,600','Not in top 6'],['Overdraft interest calculator','Axis, about 3,300 visits (#1)',2400,'2,400','Not in top 6'],['GST late fee calculator','No bank in this set ranks',1900,'1,900','Not in top 6'],['Average monthly balance calculator','HDFC 1,690, ICICI 650, Axis 620',590,'590','#5 with a blog post, no tool'],['Business loan eligibility calculator','ICICI, about 330 (#1)',590,'590','Not in top 6'],['Cash credit calculator','HDFC, about 1,040',90,'90','None']]},con:{h:['Calculator','Leader','Searches/mo','IDFC rank'],r:[['Home loan EMI calculator','Axis #4, about 108,000 visits',550000,'550,000','#17 to 24'],['FD calculator','HDFC #3, about 129,000',450000,'232,000 to 450,000','#15 to 17'],['Personal loan EMI calculator','HDFC #2, about 178,000',301000,'301,000','#7 to 15'],['RD calculator','HDFC #2, about 34,000',201000,'102,000 to 201,000','#14 to 19'],['PPF, SSY, SIP, NPS calculators','HDFC, ICICI, Axis run 5 to 7 each',128000,'70,000 to 128,000 each','Not in top 100']]}};
+const drawT=t=>{const d=TB[t];const mx=lg(Math.max(...d.r.map(r=>r[2])));document.getElementById('tHead').innerHTML=d.h.map(h=>`<th>${esc(h)}</th>`).join('');document.getElementById('tBody').innerHTML=d.r.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><div class="dem"><div class="t"><div class="f" style="width:${((lg(r[2])-1)/(mx-1)*100).toFixed(1)}%"></div></div><span class="num">${esc(r[3])}</span></div></td><td class="rk ${/^#[1-5]$/.test(r[4])?'mid':'no'}">${esc(r[4])}</td></tr>`).join('')};
+drawT('biz');segs('tSeg',d=>drawT(d.t));
+
+/* ai */
+document.getElementById('waf').innerHTML=Array.from({length:100},(_,i)=>`<i class="${i<91?'on':''}" style="--d:${i*12}ms"></i>`).join('');
+const aB=document.getElementById('aBars');aB.innerHTML=[["HDFC",242],["ICICI",238],["Axis",119],["IDFC FIRST",16]].map(r=>`<div class="br${r[0].startsWith('IDFC')?' me':''}"><span>${esc(r[0])}</span><div class="t"><div class="f" data-w="${(r[1]/242*100).toFixed(1)}"></div></div><span class="n num">${r[1]}</span></div>`).join('');grow(aB);
+
+/* tech */
+const TECH=[['High','Two startup current-account pages compete','/startup-banking/startup-current-account (61 keywords, 2,305 visits) and /business-banking/current-account/startup-current-account (74 keywords, 1,092 visits) rank for the same terms.','Pick one URL, 301 the other and point internal links at the one you keep.'],['High','The hub is too weak for generic searches','/business-banking/current-account ranks for 22 keywords and gets 39 visits. The startup page answers "best current account" instead.','Rebuild the hub and make it the target of every generic internal link.'],['High','Document searches split four ways','The /documentation page and three blog posts go after the same queries.','Merge them into /documentation and 301 the posts.'],['High','Duplicate blog posts','Two "types of current account" posts and two "startup benefits" posts.','Merge each pair and 301 the loser.'],['Medium','The wrong pages rank','The homepage is #8 for a current vs savings query, closure PDFs rank for closure queries, and category pages rank for "idfc current account login".','Give each its own HTML page and make login links obvious.'],['Medium','No Hindi or regional setup','Zero Hindi or regional URLs. HDFC runs /hindi/.','A Hindi section with hreflang en-IN and hi-IN.'],['Low','Messy URLs and blog bloat','9 uppercase URLs, a typo slug and year-stamped duplicates. 28% of the 1,263 blog posts get under 5 visits a month.','Lowercase 301s, evergreen slugs, and prune or merge weak posts.']];
+const cnt=p=>TECH.filter(t=>t[0]===p).length;
+document.getElementById('tally').innerHTML=['High','Medium','Low'].map(p=>`<span class="pr ${p}">${cnt(p)} ${p.toLowerCase()} priority</span>`).join('');
+document.getElementById('techList').innerHTML=TECH.map((t,i)=>`<details${i===0?' open':''}><summary><b>${esc(t[1])}</b><span class="pr ${t[0]}">${t[0]}</span></summary><p><b>What we found:</b> ${esc(t[2])}</p><p><b>Fix:</b> ${esc(t[3])}</p></details>`).join('');
+
+/* kpi chart */
+const KT=[['Now',3967],['Dec',4800],['Jan',6500],['Feb',9000],['Mar',12000]];
+const REF=[['Axis today',21855],['HDFC and BoB today',10800]];
+const kc=document.getElementById('kc');
+const drawK=()=>{const W=kc.clientWidth,H=kc.clientHeight,m={l:46,r:W<520?20:120,t:16,b:32},iw=W-m.l-m.r,ih=H-m.t-m.b;const x=i=>m.l+i/(KT.length-1)*iw,y=v=>m.t+(1-v/24000)*ih;let s='';
+[0,6000,12000,18000,24000].forEach(v=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v?v/1000+'k':'0'}</text>`});
+REF.forEach(([l,v])=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--dark)" stroke-dasharray="4 4"/>`;if(W>=520)s+=`<text x="${W-m.r+8}" y="${y(v)+4}">${l}</text>`;else s+=`<text x="${m.l+4}" y="${y(v)-6}">${l}</text>`});
+const p=KT.map((d,i)=>`${x(i).toFixed(1)},${y(d[1]).toFixed(1)}`);
+s+=`<polygon points="${m.l},${y(0)} ${p.join(' ')} ${x(KT.length-1)},${y(0)}" fill="var(--acc)" opacity=".12"/>`;
+s+=`<polyline class="ln" points="${p.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>`;
+KT.forEach((d,i)=>{s+=`<circle cx="${x(i)}" cy="${y(d[1])}" r="5" fill="var(--acc)"/><text x="${x(i)}" y="${y(d[1])-12}" text-anchor="${i===0?'start':i===KT.length-1?'end':'middle'}" style="fill:var(--ink);font-weight:600">${fmt(d[1])}</text><text x="${x(i)}" y="${H-8}" text-anchor="${i===0?'start':i===KT.length-1?'end':'middle'}">${i?(W<520?d[0]:'M'+i+' '+d[0]):'Now'}</text>`});
+kc.innerHTML=s};
+const roK=new ResizeObserver(drawK);roK.observe(kc);
+const KP=[['Organic CA application starts','GA4 baseline','+150%'],['CA organic visits/mo','3,967','12,000'],['Share of search vs 6 banks','6.1% (6th)','15% (top 4)'],['"current account" rank (33,100/mo)','Not in top 100','Top 10'],['Category keywords in top 10','246','400'],['Plan keywords in top 10','32 of 100','75 of 100'],['AI citations of CA blog content','16','150'],['Referring domains to CA pages','3','40'],['Hindi and regional share of content','0%','10%']];
+document.getElementById('kBody').innerHTML=KP.map(r=>`<tr><td>${esc(r[0])}</td><td class="r num">${esc(r[1])}</td><td class="r num"><b>${esc(r[2])}</b></td></tr>`).join('');
+const MON={B2:1,B3:1,B1:2,M1:2,M2:2,T1:3,M3:3,M4:3,T2:4,T3:4};
+const RD=[['Month 1, December','Fix duplicates and the hub. Publish the opening and documents pages, the money keywords.','Opening online, documents and eligibility','Crawl and schema audit, GA4, Search Console and AI-prompt baselines'],['Month 2, January','Comparison pages and the rules people check before they choose.','Compare and choose, limits and charges, which account fits','3 editorial links, FAQ schema on hub and segment pages'],['Month 3, February','Explainers for learners and the first business calculators.','Fundamentals, facilities and payments, tools','8 links from calculator outreach'],['Month 4, March','Hindi and regional section, and the business-owner guides.','Hindi and regional, business-owner essentials','Refresh on Search Console data, quarterly readout']];
+document.getElementById('road').innerHTML=RD.map((r,i)=>{const n=KW.filter(k=>MON[k[1]]===i+1).length;return `<div class="mo"><h3>${esc(r[0])}</h3><div class="c num">${n} <span>pieces</span></div><p>${esc(r[1])}</p><p><b style="color:var(--ink);font-weight:600">Clusters:</b> ${esc(r[2])}</p><div class="ck">${esc(r[3])}</div></div>`}).join('');
+}
+</script>
+</body>
+</html>
