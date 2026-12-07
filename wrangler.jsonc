@@ -4,6 +4,15 @@
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/server-entry.ts",
+  // Custom domains are attached on deploy. Wrangler replaces the Worker's
+  // whole custom-domain set with this list, so every hostname the Worker
+  // serves must stay here — drop one and the deploy detaches it.
+  // Microsite subdomains (src/microsites) go here too.
+  "routes": [
+    { "pattern": "tgmlabs.co", "custom_domain": true },
+    { "pattern": "www.tgmlabs.co", "custom_domain": true },
+    { "pattern": "idfc.tgmlabs.co", "custom_domain": true },
+  ],
   "observability": {
     "enabled": true,
   },
