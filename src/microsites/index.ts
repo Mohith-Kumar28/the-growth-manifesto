@@ -4,8 +4,8 @@
  * entry checks the Host header and returns the page as-is.
  *
  * To add one: drop the HTML file in this folder, import it with `?raw`, add
- * the hostname below, and attach the hostname to the Worker as a custom
- * domain in Cloudflare.
+ * the hostname below, and add it to `routes` in wrangler.jsonc so the next
+ * deploy attaches it as a custom domain.
  */
 import idfc from './idfc.html?raw'
 
