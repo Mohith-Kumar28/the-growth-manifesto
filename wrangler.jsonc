@@ -9,6 +9,8 @@
   // serves must stay here — drop one and the deploy detaches it.
   // Microsite subdomains (src/microsites) go here too.
   "routes": [
+    { "pattern": "thegrowthmanifesto.club", "custom_domain": true },
+    { "pattern": "www.thegrowthmanifesto.club", "custom_domain": true },
     { "pattern": "tgmlabs.co", "custom_domain": true },
     { "pattern": "www.tgmlabs.co", "custom_domain": true },
     { "pattern": "idfc.tgmlabs.co", "custom_domain": true },
