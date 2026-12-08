@@ -10,17 +10,20 @@ import {
   defaultStreamHandler,
 } from '@tanstack/react-start/server'
 import { serveMicrosite } from './microsites'
+import { serveAutosana } from './microsites/autosana'
 import { executionContextStore } from './server/execution-context'
 import type { ExecutionContextLike } from './server/execution-context'
 
 const handler = createStartHandler(defaultStreamHandler)
 
 export default {
-  fetch(
+  async fetch(
     request: Request,
-    _env: unknown,
+    env: Record<string, string | undefined>,
     ctx: ExecutionContextLike | undefined,
   ) {
+    const autosana = await serveAutosana(request, env)
+    if (autosana) return autosana
     const microsite = serveMicrosite(request)
     if (microsite) return microsite
     if (typeof ctx?.waitUntil !== 'function') return handler(request)
