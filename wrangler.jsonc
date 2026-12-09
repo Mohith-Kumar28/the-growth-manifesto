@@ -14,6 +14,7 @@
     { "pattern": "tgmlabs.co", "custom_domain": true },
     { "pattern": "www.tgmlabs.co", "custom_domain": true },
     { "pattern": "idfc.tgmlabs.co", "custom_domain": true },
+    { "pattern": "autosana.tgmlabs.co", "custom_domain": true },
   ],
   "observability": {
     "enabled": true,

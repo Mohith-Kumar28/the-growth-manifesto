@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Generated from the Autosana dashboard views. Data is loaded at runtime from /data/*.csv (served by the Worker from a private repo); none is stored here. -->
+<title>Autosana Marketing</title><meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;
+--color-bg:light-dark(#fbfaf7,#17171a);--color-fg:light-dark(#1d1d1f,#ececec);--color-fg-muted:light-dark(#6b6b70,#a1a1a8);
+--color-panel:light-dark(#ffffff,#212126);--color-border-line:light-dark(#e6e3dc,#34343a);--color-ok:light-dark(#059669,#34d399);--color-bad:light-dark(#dc2626,#f87171);
+--font-anthropic-sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
+--cds-gap-xl:28px;--cds-gap-lg:20px;--cds-gap-md:14px;--cds-pad-lg:20px;--cds-radius:12px;--cds-font-size-caption:13px;--cds-font-size-heading:18px;--cds-font-weight-medium:600;
+--cds-border:var(--color-border-line);--cds-surface-popover:var(--color-panel);--cds-shadow-popover:0 6px 24px rgba(0,0,0,.12);--cds-text-secondary:var(--color-fg-muted);
+--cds-chart-axis:light-dark(#b9b5ab,#55555c);--cds-chart-grid:light-dark(#eeebe4,#2b2b30);--cds-chart-muted:light-dark(#cfcbc2,#4a4a50);--cds-chart-reference:light-dark(#8a867d,#8a8a92)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans)}
+.topnav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 24px;background:color-mix(in srgb,var(--color-bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--color-border-line)}
+.topnav .name{font-weight:600}
+.topnav .sw{display:inline-flex;border:1px solid var(--color-border-line);border-radius:999px;padding:3px;background:var(--color-panel)}
+.topnav .sw a{padding:6px 16px;border-radius:999px;text-decoration:none;color:var(--color-fg);font-size:14px}
+.topnav .sw a.on{background:var(--color-fg);color:var(--color-bg)}
+main{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+.dash-skeleton{opacity:.4}
+.dash-select{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>window.DASH_DEFAULT_RANGE='last_7';window.DASH_DATA={"daily": "/data/mkt_daily.csv", "blog": "/data/mkt_blog_daily.csv"};</script>
+<script>
+// Minimal stand-in for the claude.ai dashboard runtime: loads CSVs, runs calcs, redraws.
+(function () {
+  const calcs = new Map(), draws = new Map(), dataListeners = [], results = new Map();
+  let datasets = null, err = null;
+  const qs = new URLSearchParams(location.hash.slice(1));
+  let params = { range: qs.get('range') || window.DASH_DEFAULT_RANGE || 'last_7' };
+  const conv = (v) => (v === '' ? null : /^-?\d+(\.\d+)?$/.test(v) ? +v : v);
+  function compute() {
+    results.clear();
+    for (const [id, c] of calcs) {
+      try { results.set(id, { status: 'ok', data: c.fn(...c.inputs.map((i) => datasets[i] || [])) }); }
+      catch (e) { console.error(id, e); results.set(id, { status: 'error', data: [] }); }
+    }
+  }
+  function render(name) {
+    const list = name ? [name] : [...draws.keys()];
+    list.forEach((n) => document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => { try { draws.get(n)(el); } catch (e) { console.error(n, e); } }));
+  }
+  function refresh() { if (datasets) compute(); render(); dataListeners.forEach((f) => f()); }
+  window.dash = {
+    colors: ['#2563eb', '#ea580c', '#059669', '#9333ea', '#db2777', '#64748b', '#ca8a04', '#0891b2'],
+    calc: (id, c) => { calcs.set(id, c); },
+    draw: (name, fn) => { if (fn) { draws.set(name, fn); render(name); } else render(name); },
+    data: (id) => datasets ? (results.get(id) || { status: 'error', data: [] }) : { status: err ? 'error' : 'loading', data: [] },
+    params: () => params,
+    setParams: (p) => { params = Object.assign({}, params, p); history.replaceState(null, '', '#range=' + params.range); refresh(); },
+    onData: (f) => { dataListeners.push(f); f(); }
+  };
+  const files = window.DASH_DATA || {};
+  Promise.all(Object.entries(files).map(([id, url]) => fetch(url, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(url); return r.text(); })
+    .then((t) => [id, d3.csvParse(t, (row) => { for (const k in row) row[k] = k === 'date' ? row[k] : conv(row[k]); return row; })])))
+    .then((pairs) => { datasets = Object.fromEntries(pairs); refresh(); })
+    .catch((e) => { err = e; console.error(e); refresh(); });
+  window.addEventListener('resize', () => render());
+})();
+</script>
+</head><body>
+<nav class="topnav"><span class="name">Autosana metrics</span><span class="sw"><a href="/kpis">KPIs</a><a href="/marketing" class=on>Marketing</a></span></nav>
+<main>
+<style>
+.az{display:grid;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.az h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.az h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.az .sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md)}
+.az .lede{font-size:18px;line-height:1.5;max-width:66ch;margin:10px 0 0}
+.az .lede b{font-weight:var(--cds-font-weight-medium)}
+.az .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px}
+.az .seg button{font:inherit;font-size:13px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:999px;padding:6px 12px;cursor:pointer}
+.az .seg button.on{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.az .seg .rng{font-size:13px;color:var(--color-fg-muted);margin-left:6px}
+.az .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md)}
+.az .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.az .k{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.az .v{font-family:var(--font-anthropic-serif);font-size:34px;line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.az .chg{font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.az .good{color:var(--color-ok)}.az .bad{color:var(--color-bad)}.az .flat{color:var(--color-fg-muted)}
+.az .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:var(--cds-gap-lg)}
+@media(max-width:820px){.az .two{grid-template-columns:minmax(0,1fr)}}
+.az .bars{display:grid;gap:10px}
+.az .bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5em;align-items:center;gap:10px;font-size:14px}
+.az .track{height:22px;background:color-mix(in srgb,var(--color-border-line) 50%,transparent);border-radius:4px;overflow:hidden}
+.az .fill{height:100%;border-radius:4px}
+.az .bar .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.az .funnel{display:grid;gap:6px}
+.az .stage{display:grid;grid-template-columns:8em minmax(0,1fr);gap:10px;align-items:center}
+.az .stage .sv{font-family:var(--font-anthropic-serif);font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.az .step{margin-left:8em;padding-left:10px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);border-left:2px solid var(--color-border-line)}
+.az .scroll{overflow-x:auto}
+.az table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.az th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);text-align:right;padding:8px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.az td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.az th:first-child,.az td:first-child{text-align:left}
+.az td.best{color:var(--color-ok);font-weight:var(--cds-font-weight-medium)}
+.az .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
+.az .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:var(--cds-gap-md)}
+.az .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:8px 0}
+.az .chart{position:relative;min-height:320px}
+.az .chart svg{display:block;width:100%;height:320px}
+.az .chart text{font-size:12px;fill:var(--cds-text-secondary)}
+.az .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:8px;padding:8px 10px;font-size:13px;min-width:170px;z-index:2}
+.az .tip div{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+.az details{font-size:15px;line-height:1.55}
+.az details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.az details li{margin:4px 0}
+.az code{font-size:13px}
+.az td.post{white-space:normal;min-width:16em;max-width:26em}
+</style>
+
+<div class="az">
+  <header id="top">
+    <h1>Autosana marketing: what's driving signups and demos</h1>
+    <p class="lede" data-draw="lede">—</p>
+    <div class="seg" id="range" role="group" aria-label="Date range">
+      <button type="button" data-range="today">Today</button>
+      <button type="button" data-range="yesterday">Yesterday</button>
+      <button type="button" data-range="this_week">This week</button>
+      <button type="button" data-range="last_week">Last week</button>
+      <button type="button" data-range="last_7">Last 7 days</button>
+      <button type="button" data-range="last_28">Last 28 days</button>
+      <span class="rng" data-draw="rangedates">—</span>
+    </div>
+    <p class="sub" style="margin-top:8px">Real data from GA4, Google Ads and Search Console, refreshed daily. Today is the latest day in GA4. Search Console runs about two days behind, so organic impressions for the last two days are missing. Changes compare with the period of the same length just before.</p>
+  </header>
+
+  <section id="kpis">
+    <div class="kpis">
+      <div class="card"><div class="k">Impressions (Google Ads + Search)</div><div class="v" data-draw="kpi" data-k="Impressions" data-source="kpis" data-field="current" data-where="metric=Impressions">—</div><div class="chg" data-draw="kpichg" data-k="Impressions" data-source="kpis" data-field="change" data-where="metric=Impressions">—</div></div>
+      <div class="card"><div class="k">Site visits</div><div class="v" data-draw="kpi" data-k="Site visits" data-source="kpis" data-field="current" data-where="metric=Site visits">—</div><div class="chg" data-draw="kpichg" data-k="Site visits" data-source="kpis" data-field="change" data-where="metric=Site visits">—</div></div>
+      <div class="card"><div class="k">Signups</div><div class="v" data-draw="kpi" data-k="Signups" data-source="kpis" data-field="current" data-where="metric=Signups">—</div><div class="chg" data-draw="kpichg" data-k="Signups" data-source="kpis" data-field="change" data-where="metric=Signups">—</div></div>
+      <div class="card"><div class="k">Demo bookings</div><div class="v" data-draw="kpi" data-k="Demo bookings" data-source="kpis" data-field="current" data-where="metric=Demo bookings">—</div><div class="chg" data-draw="kpichg" data-k="Demo bookings" data-source="kpis" data-field="change" data-where="metric=Demo bookings">—</div></div>
+      <div class="card"><div class="k">Demo button clicks</div><div class="v" data-draw="kpi" data-k="Demo clicks" data-source="kpis" data-field="current" data-where="metric=Demo clicks">—</div><div class="chg" data-draw="kpichg" data-k="Demo clicks" data-source="kpis" data-field="change" data-where="metric=Demo clicks">—</div></div>
+      <div class="card"><div class="k">Google Ads spend</div><div class="v" data-draw="kpi" data-k="Ad spend" data-source="kpis" data-field="current" data-where="metric=Ad spend">—</div><div class="chg" data-draw="kpichg" data-k="Ad spend" data-source="kpis" data-field="change" data-where="metric=Ad spend">—</div></div>
+      <div class="card"><div class="k">Google Ads cost per signup</div><div class="v" data-draw="kpi" data-k="Paid cost per signup" data-source="kpis" data-field="current" data-where="metric=Paid cost per signup">—</div><div class="chg" data-draw="kpichg" data-k="Paid cost per signup" data-source="kpis" data-field="change" data-where="metric=Paid cost per signup">—</div></div>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="card" id="signups-by-channel">
+      <h2>Where signups come from</h2>
+      <p class="sub">Signups by channel in the chosen period, credited to the session's source</p>
+      <div class="bars" data-draw="sigbars" data-source="channels">—</div>
+    </div>
+    <div class="card" id="funnel">
+      <h2>The funnel, impressions to demos</h2>
+      <p class="sub">Impressions exist only for Google Ads and organic search, so the first step uses those two.</p>
+      <div class="funnel" data-draw="funnel" data-source="kpis">—</div>
+    </div>
+  </section>
+
+  <section class="card" id="scorecard">
+    <h2>Channel scorecard</h2>
+    <p class="sub">Chosen period. Green marks the best channel on each rate. Spend is Google Ads only; Reddit, X and LinkedIn spend aren't connected yet.</p>
+    <div class="scroll">
+      <table data-source="channels" data-row-key="channel">
+        <thead><tr>
+          <th data-field="channel">Channel</th>
+          <th data-field="impressions">Impressions</th>
+          <th data-field="visits">Visits</th>
+          <th data-field="signups">Signups</th>
+          <th data-field="demo_clicks">Demo clicks</th>
+          <th data-field="demos">Demos</th>
+          <th data-field="visit_to_signup">Visit → signup</th>
+          <th data-field="spend">Spend</th>
+          <th data-field="cost_per_signup">Cost / signup</th>
+          <th data-field="signups_change">Signups vs before</th>
+        </tr></thead>
+        <tbody data-draw="table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="blog">
+    <h2>Blog posts ranked by signups, then impressions, then AI search</h2>
+    <p class="sub">Chosen period. Posts that brought signups come first; ties go to the post with more Search Console impressions, then the one with more visits from AI answer engines (ChatGPT, Perplexity, Gemini, Copilot, Claude). Impressions, clicks and position from Search Console; visits, AI visits, signups and demo clicks from GA4, credited to the post the visitor landed on. The 19 busiest posts are listed one by one; the rest are summed as "other posts", which sits at the bottom with the blog index.</p>
+    <div class="scroll">
+      <table data-source="blogposts" data-row-key="post">
+        <thead><tr>
+          <th data-field="rank">#</th>
+          <th data-field="post">Post</th>
+          <th data-field="signups">Signups</th>
+          <th data-field="impressions">Impressions</th>
+          <th data-field="ai_visits">From AI</th>
+          <th data-field="visits">Visits</th>
+          <th data-field="clicks">Clicks</th>
+          <th data-field="ctr">CTR</th>
+          <th data-field="avg_position">Avg position</th>
+          <th data-field="demo_clicks">Demo clicks</th>
+        </tr></thead>
+        <tbody data-draw="blogtable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="trend">
+    <div class="head">
+      <div>
+        <h2>Week by week, by channel</h2>
+        <p class="sub" style="margin:0">Weeks start on Monday; the latest week is still running</p>
+      </div>
+      <select class="dash-select az-metric" aria-label="Metric">
+        <option value="visits">Site visits</option>
+        <option value="signups">Signups</option>
+        <option value="demo_clicks">Demo button clicks</option>
+        <option value="impressions">Impressions</option>
+        <option value="spend">Ad spend</option>
+      </select>
+    </div>
+    <div class="legend">
+      <span><i class="dot az-sw" data-i="0"></i>Google Ads</span>
+      <span><i class="dot az-sw" data-i="1"></i>Reddit Ads</span>
+      <span><i class="dot az-sw" data-i="2"></i>Organic search</span>
+      <span><i class="dot az-sw" data-i="3"></i>AI answer engines</span>
+      <span><i class="dot az-sw" data-i="4"></i>X &amp; LinkedIn Ads</span>
+      <span><i class="dot az-sw" data-i="5"></i>Direct &amp; other</span>
+    </div>
+    <div class="chart" data-draw="trendchart" data-source="weeks"></div>
+  </section>
+
+  <details id="definitions">
+    <summary>What each number means and where it comes from</summary>
+    <ul>
+      <li><b>Impressions</b>: Google Ads impressions from the ad account, and organic impressions from Search Console. Reddit Ads impressions aren't connected yet.</li>
+      <li><b>Site visits</b>: GA4 sessions on autosana.ai, grouped by session source / medium.</li>
+      <li><b>Channels</b>: google / cpc is Google Ads; reddit with a paid medium is Reddit Ads; x, linkedin, facebook or meta with a paid medium is X &amp; LinkedIn Ads; any organic medium is Organic search; chatgpt, perplexity, gemini, copilot, claude.ai and meta.ai are AI answer engines; everything else is Direct &amp; other.</li>
+      <li><b>Signups</b>: GA4 key event <code>sign_up</code>.</li>
+      <li><b>Demo bookings</b>: GA4 key event <code>book_appointment</code>. <b>Demo button clicks</b>: <code>book_demo_button_click</code>.</li>
+      <li><b>Cost per signup</b>: Google Ads spend divided by GA4 signups from google / cpc.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+{
+const CH = ['Google Ads','Reddit Ads','Organic search','AI answer engines','X & LinkedIn Ads','Direct & other'];
+window.azCH = CH;
+window.azPeriod = (dates, range) => {
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const add = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+  const end0 = dates.reduce((a, b) => (b > a ? b : a), '');
+  const dow = (new Date(end0 + 'T00:00:00Z').getUTCDay() + 6) % 7;
+  let s, e, label;
+  if (range === 'today') { s = e = end0; label = 'today'; }
+  else if (range === 'yesterday') { s = e = add(end0, -1); label = 'yesterday'; }
+  else if (range === 'this_week') { s = add(end0, -dow); e = end0; label = 'this week'; }
+  else if (range === 'last_week') { s = add(end0, -dow - 7); e = add(end0, -dow - 1); label = 'last week'; }
+  else if (range === 'last_28') { s = add(end0, -27); e = end0; label = 'the last 28 days'; }
+  else { s = add(end0, -6); e = end0; label = 'the last 7 days'; }
+  const days = Math.round((new Date(e) - new Date(s)) / 864e5) + 1;
+  return { start: s, end: e, label, days, prev_start: add(s, -days), prev_end: add(s, -1) };
+};
+window.azSum = (rows, k) => { let s = 0, any = false; rows.forEach((r) => { const v = r[k]; if (v !== null && v !== undefined && v !== '') { s += +v; any = true; } }); return any ? s : null; };
+
+dash.calc('period', { title: 'Chosen period', description: 'Start and end of the chosen range, anchored on the latest day in the GA4 data, and the period of the same length before it.', inputs: ['daily'], fn: (daily) => [window.azPeriod(daily.map((r) => r.date), dash.params().range || 'last_7')] });
+
+dash.calc('channels', {
+  title: 'Channel totals, chosen period',
+  description: 'Each channel summed over the chosen days, with visit-to-signup rate, Google Ads cost per signup, and the change in signups from the period before.',
+  inputs: ['daily'],
+  fn: (daily) => {
+    const p = window.azPeriod(daily.map((r) => r.date), dash.params().range || 'last_7'), sum = window.azSum;
+    return window.azCH.map((channel) => {
+      const c = daily.filter((r) => r.channel === channel && r.date >= p.start && r.date <= p.end);
+      const b = daily.filter((r) => r.channel === channel && r.date >= p.prev_start && r.date <= p.prev_end);
+      const visits = sum(c, 'visits') || 0, signups = sum(c, 'signups') || 0, spend = sum(c, 'spend'), sb = sum(b, 'signups') || 0;
+      return { channel, impressions: sum(c, 'impressions'), visits, signups, demos: sum(c, 'demos') || 0, demo_clicks: sum(c, 'demo_clicks') || 0, spend,
+        visit_to_signup: visits ? signups / visits : null, cost_per_signup: spend !== null && signups ? spend / signups : null,
+        signups_change: sb ? signups / sb - 1 : null };
+    });
+  }
+});
+
+dash.calc('kpis', {
+  title: 'Headline totals, chosen period vs the period before',
+  description: 'All channels added up for the chosen days and the same number of days before, with the change between them.',
+  inputs: ['daily'],
+  fn: (daily) => {
+    const p = window.azPeriod(daily.map((r) => r.date), dash.params().range || 'last_7'), sum = window.azSum;
+    const c = daily.filter((r) => r.date >= p.start && r.date <= p.end), b = daily.filter((r) => r.date >= p.prev_start && r.date <= p.prev_end);
+    const row = (metric, x, y) => ({ metric, current: x, prior: y, change: y ? x / y - 1 : null });
+    const ads = (rs) => rs.filter((r) => r.channel === 'Google Ads');
+    const cps = (rs) => { const s = sum(ads(rs), 'spend'), n = sum(ads(rs), 'signups'); return s !== null && n ? s / n : null; };
+    const shown = (rs) => sum(rs.filter((r) => r.impressions !== null && r.impressions !== ''), 'visits');
+    return [
+      row('Impressions', sum(c, 'impressions'), sum(b, 'impressions')),
+      row('Site visits', sum(c, 'visits'), sum(b, 'visits')),
+      row('Signups', sum(c, 'signups'), sum(b, 'signups')),
+      row('Demo bookings', sum(c, 'demos'), sum(b, 'demos')),
+      row('Demo clicks', sum(c, 'demo_clicks'), sum(b, 'demo_clicks')),
+      row('Ad spend', sum(c, 'spend'), sum(b, 'spend')),
+      row('Paid cost per signup', cps(c), cps(b)),
+      row('Visits from shown channels', shown(c), shown(b))
+    ];
+  }
+});
+
+dash.calc('weeks', {
+  title: 'Weekly totals by channel',
+  description: 'Daily rows summed into Monday-start weeks for each channel.',
+  inputs: ['daily'],
+  fn: (daily) => {
+    const wk = (s) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+    const m = new Map();
+    daily.forEach((r) => { const k = wk(r.date) + '|' + r.channel; const o = m.get(k) || { week: wk(r.date), channel: r.channel, impressions: null, visits: 0, signups: 0, demo_clicks: 0, spend: null };
+      ['visits', 'signups', 'demo_clicks'].forEach((f) => { o[f] += +r[f] || 0; });
+      ['impressions', 'spend'].forEach((f) => { if (r[f] !== null && r[f] !== '') o[f] = (o[f] || 0) + +r[f]; });
+      m.set(k, o); });
+    return [...m.values()].sort((a, b) => (a.week < b.week ? -1 : 1));
+  }
+});
+
+dash.calc('blogposts', {
+  title: 'Blog posts, chosen period',
+  description: 'Each blog post summed over the chosen days, with click-through rate (clicks / impressions) and impression-weighted average position; ranked by signups, then impressions, then AI visits, with (other) and (blog index) last.',
+  inputs: ['daily', 'blog'],
+  fn: (daily, blog) => {
+    const p = window.azPeriod(daily.map((r) => r.date), dash.params().range || 'last_7');
+    const m = new Map();
+    blog.filter((r) => r.date >= p.start && r.date <= p.end).forEach((r) => {
+      const o = m.get(r.post) || { post: r.post, impressions: 0, clicks: 0, pos_w: 0, visits: 0, ai_visits: 0, signups: 0, demo_clicks: 0 };
+      const im = +r.impressions || 0; o.impressions += im; o.clicks += +r.clicks || 0; o.pos_w += (+r.avg_position || 0) * im;
+      o.visits += +r.visits || 0; o.ai_visits += +r.ai_visits || 0; o.signups += +r.signups || 0; o.demo_clicks += +r.demo_clicks || 0; m.set(r.post, o); });
+    return [...m.values()].map((o) => ({ post: o.post, impressions: o.impressions, clicks: o.clicks, ctr: o.impressions ? o.clicks / o.impressions : null,
+      avg_position: o.impressions ? Math.round(o.pos_w / o.impressions * 10) / 10 : null, visits: o.visits, ai_visits: o.ai_visits, signups: o.signups, demo_clicks: o.demo_clicks }))
+      .sort((a, b) => (a.post.startsWith('(')) - (b.post.startsWith('(')) || b.signups - a.signups || b.impressions - a.impressions || b.ai_visits - a.ai_visits || b.visits - a.visits)
+      .map((o, i) => ({ rank: o.post.startsWith('(') ? null : i + 1, ...o }));
+  }
+});
+}
+</script>
+
+<script>
+{
+const fInt = d3.format(',');
+const fBig = (v) => v >= 100000 ? d3.format('.3~s')(v) : fInt(Math.round(v));
+const fMoney = (v) => '$' + d3.format(',.0f')(v);
+const fMoney2 = (v) => '$' + d3.format(',.2f')(v);
+const fPct = d3.format('.1%');
+const fDay = (s) => d3.utcFormat('%-d %b')(new Date(s + 'T00:00:00Z'));
+const fmt = (k, v) => v === null || v === undefined || !isFinite(v) ? 'n/a' : k === 'Ad spend' ? fMoney(v) : k === 'Paid cost per signup' ? fMoney2(v) : fBig(v);
+const lowerIsBetter = (k) => k === 'Paid cost per signup';
+const ok = (id) => dash.data(id).status === 'ok';
+const cur = () => dash.params().range || 'last_7';
+const postName = (p) => p === '(other)' ? 'Other posts' : p === '(blog index)' ? 'Blog index' : p.replace(/-/g, ' ');
+
+document.querySelectorAll('.az-sw').forEach((el) => { el.style.background = dash.colors[+el.dataset.i % dash.colors.length]; });
+document.querySelectorAll('#range button[data-range]').forEach((b) => b.addEventListener('click', () => dash.setParams({ range: b.dataset.range })));
+dash.onData(() => { document.querySelectorAll('#range button[data-range]').forEach((b) => b.classList.toggle('on', b.dataset.range === cur())); });
+
+const markSkel = (el, on) => el.classList.toggle('dash-skeleton', on);
+
+dash.draw('rangedates', (el) => { const d = dash.data('period'); if (d.status !== 'ok' || !d.data[0]) { el.textContent = '—'; return; } const p = d.data[0]; el.textContent = p.start === p.end ? fDay(p.start) + ' 2026' : fDay(p.start) + ' – ' + fDay(p.end) + ' 2026'; });
+
+dash.draw('kpi', (el) => {
+  const d = dash.data('kpis');
+  markSkel(el, d.status === 'loading');
+  const r = (d.data || []).find((x) => x.metric === el.dataset.k);
+  el.textContent = r ? fmt(el.dataset.k, r.current) : '—';
+});
+
+dash.draw('kpichg', (el) => {
+  const d = dash.data('kpis');
+  const r = (d.data || []).find((x) => x.metric === el.dataset.k);
+  el.className = 'chg';
+  if (!r || r.change === null || !isFinite(r.change)) { el.textContent = 'nothing to compare'; return; }
+  const up = r.change > 0, good = lowerIsBetter(el.dataset.k) ? !up : up;
+  el.classList.add(Math.abs(r.change) < 0.005 ? 'flat' : good ? 'good' : 'bad');
+  el.textContent = (up ? '▲ ' : '▼ ') + d3.format('.0%')(Math.abs(r.change)) + ' vs period before';
+});
+
+dash.draw('lede', (el) => {
+  if (!(ok('channels') && ok('kpis') && ok('period'))) { el.textContent = '—'; return; }
+  const rows = dash.data('channels').data, kp = dash.data('kpis').data, p = dash.data('period').data[0];
+  const g = (m) => kp.find((x) => x.metric === m);
+  const sig = g('Signups'), vis = g('Site visits');
+  const top = [...rows].sort((a, b) => b.signups - a.signups)[0];
+  const span = (txt, src, field, where) => { const s = document.createElement('b'); s.textContent = txt; s.dataset.source = src; s.dataset.field = field; if (where) s.dataset.where = where; return s; };
+  const enc = (v) => encodeURIComponent(v);
+  const parts = ['In ' + p.label + ' autosana.ai had ', span(fInt(vis.current || 0), 'kpis', 'current', 'metric=Site%20visits'), ' visits and ', span(fInt(sig.current || 0), 'kpis', 'current', 'metric=Signups'), ' signups'];
+  if (sig.change !== null && isFinite(sig.change)) parts.push(' (', span((sig.change >= 0 ? 'up ' : 'down ') + d3.format('.0%')(Math.abs(sig.change)), 'kpis', 'change', 'metric=Signups'), ' on the period before)');
+  parts.push('. ');
+  if (top && top.signups > 0) parts.push(top.channel + ' brought the most signups (', span(fInt(top.signups), 'channels', 'signups', 'channel=' + enc(top.channel)), ').');
+  el.replaceChildren(...parts);
+});
+
+dash.draw('sigbars', (el) => {
+  const c = dash.data('channels');
+  markSkel(el, c.status === 'loading');
+  if (c.status !== 'ok') { el.textContent = c.status === 'error' ? 'Could not load channel data.' : '—'; return; }
+  const max = d3.max(c.data, (r) => r.signups) || 1, total = d3.sum(c.data, (r) => r.signups) || 1;
+  el.replaceChildren(...c.data.map((r, i) => {
+    const row = document.createElement('div'); row.className = 'bar';
+    const name = document.createElement('span'); name.textContent = r.channel;
+    const tr = document.createElement('div'); tr.className = 'track';
+    const f = document.createElement('div'); f.className = 'fill'; f.style.width = (r.signups / max * 100) + '%'; f.style.background = dash.colors[i % dash.colors.length];
+    tr.append(f);
+    const n = document.createElement('span'); n.className = 'n';
+    const nv = document.createElement('span'); nv.dataset.source = 'channels'; nv.dataset.field = 'signups'; nv.dataset.where = 'channel=' + encodeURIComponent(r.channel);
+    nv.textContent = fInt(r.signups);
+    const pct = document.createElement('span'); pct.style.color = 'var(--color-fg-muted)'; pct.textContent = ' ' + d3.format('.0%')(r.signups / total);
+    n.append(nv, pct);
+    row.append(name, tr, n); return row;
+  }));
+});
+
+dash.draw('funnel', (el) => {
+  const k = dash.data('kpis');
+  markSkel(el, k.status === 'loading');
+  if (k.status !== 'ok') { el.textContent = k.status === 'error' ? 'Could not load totals.' : '—'; return; }
+  const g = (m) => k.data.find((x) => x.metric === m).current || 0;
+  const stages = [['Impressions', 'Impressions'], ['Site visits', 'Site visits'], ['Signups', 'Signups'], ['Demo bookings', 'Demos booked']];
+  const rate = (a, b) => (b ? fPct(a / b) : 'n/a');
+  const rates = [rate(g('Visits from shown channels'), g('Impressions')), rate(g('Signups'), g('Site visits')), rate(g('Demo bookings'), g('Signups'))];
+  const rateText = ['of impressions became visits (Google Ads and search)', 'of visits signed up', 'signups-to-demo ratio'];
+  const out = [];
+  stages.forEach(([m, label], i) => {
+    const s = document.createElement('div'); s.className = 'stage';
+    const l = document.createElement('span'); l.textContent = label;
+    const v = document.createElement('span'); v.className = 'sv'; v.dataset.source = 'kpis'; v.dataset.field = 'current'; v.dataset.where = 'metric=' + encodeURIComponent(m);
+    v.textContent = fBig(g(m));
+    s.append(l, v); out.push(s);
+    if (i < 3) { const st = document.createElement('div'); st.className = 'step'; st.textContent = rates[i] + ' ' + rateText[i]; out.push(st); }
+  });
+  el.replaceChildren(...out);
+});
+
+dash.draw('table', (el) => {
+  const c = dash.data('channels');
+  if (c.status !== 'ok') { el.replaceChildren(); return; }
+  const best = {};
+  [['visit_to_signup', 1], ['cost_per_signup', -1]].forEach(([k, dir]) => {
+    const vals = c.data.filter((r) => r[k] !== null && r.visits >= 20);
+    if (vals.length) best[k] = (dir > 0 ? d3.greatest : d3.least)(vals, (r) => r[k]).channel;
+  });
+  const na = (f) => (v) => (v === null || v === undefined || !isFinite(v) ? 'n/a' : f(v));
+  const f = {
+    channel: (v) => v, impressions: na(fInt), visits: fInt, signups: fInt, demo_clicks: fInt, demos: fInt,
+    visit_to_signup: na(fPct), spend: na(fMoney), cost_per_signup: na(fMoney2),
+    signups_change: na((v) => (v >= 0 ? '+' : '−') + d3.format('.0%')(Math.abs(v)))
+  };
+  el.replaceChildren(...c.data.map((r, i) => {
+    const tr = document.createElement('tr');
+    Object.keys(f).forEach((k) => {
+      const td = document.createElement('td');
+      if (k === 'channel') { const dot = document.createElement('i'); dot.className = 'dot'; dot.style.background = dash.colors[i % dash.colors.length]; td.append(dot, r.channel); }
+      else td.textContent = f[k](r[k]);
+      if (best[k] === r.channel) td.className = 'best';
+      if (k === 'signups_change' && r[k] !== null) td.className = r[k] >= 0 ? 'best' : 'bad';
+      tr.append(td);
+    });
+    return tr;
+  }));
+});
+
+dash.draw('blogtable', (el) => {
+  const b = dash.data('blogposts');
+  if (b.status !== 'ok') { el.replaceChildren(); return; }
+  if (!b.data.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 10; td.textContent = 'No blog data for this period yet.'; tr.append(td); el.replaceChildren(tr); return; }
+  el.replaceChildren(...b.data.map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.post);
+    const rk = document.createElement('td'); rk.textContent = r.rank == null ? '' : String(r.rank); tr.append(rk);
+    const t = document.createElement('td'); t.className = 'post'; t.textContent = postName(r.post); tr.append(t);
+    [[r.signups, fInt], [r.impressions, fInt], [r.ai_visits, fInt], [r.visits, fInt], [r.clicks, fInt], [r.ctr, fPct], [r.avg_position, d3.format('.1f')], [r.demo_clicks, fInt]].forEach(([v, fn]) => {
+      const td = document.createElement('td'); td.textContent = v === null || !isFinite(v) ? 'n/a' : fn(v); tr.append(td);
+    });
+    return tr;
+  }));
+});
+
+let metric = 'visits';
+document.querySelectorAll('.az-metric').forEach((sel) => sel.addEventListener('change', () => { metric = sel.value; dash.draw('trendchart'); }));
+
+dash.draw('trendchart', (el) => {
+  const w = dash.data('weeks');
+  if (w.status !== 'ok') { el.textContent = w.status === 'error' ? 'Could not load weekly data.' : '—'; markSkel(el, w.status === 'loading'); return; }
+  markSkel(el, false);
+  const CH = window.azCH;
+  const weeks = [...new Set(w.data.map((r) => r.week))].sort();
+  const parse = (s) => new Date(s + 'T00:00:00Z');
+  const series = CH.map((ch, i) => ({ ch, i, pts: weeks.map((wk) => { const r = w.data.find((x) => x.week === wk && x.channel === ch); const v = r && r[metric] !== null && r[metric] !== undefined ? +r[metric] : null; return { wk, d: parse(wk), v }; }) }))
+    .filter((s) => s.pts.some((p) => p.v !== null && p.v > 0));
+  const W = el.clientWidth, H = 320, m = { t: 12, r: 16, b: 28, l: 52 };
+  const x = d3.scaleUtc().domain(d3.extent(weeks, parse)).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([0, d3.max(series, (s) => d3.max(s.pts, (p) => p.v)) || 1]).nice().range([H - m.b, m.t]);
+  const money = metric === 'spend';
+  const yf = (v) => (money ? '$' + d3.format('~s')(v) : d3.format('~s')(v));
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Weekly ' + metric + ' by channel, line chart').attr('viewBox', `0 0 ${W} ${H}`);
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(yf))
+    .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 520 ? 4 : 8).tickFormat(d3.utcFormat('%b %-d')).tickSizeOuter(0))
+    .call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)')).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-axis)'));
+  const line = d3.line().defined((p) => p.v !== null).x((p) => x(p.d)).y((p) => y(p.v));
+  series.forEach((s) => {
+    const col = dash.colors[s.i % dash.colors.length];
+    svg.append('path').attr('d', line(s.pts)).attr('fill', 'none').style('stroke', col).attr('stroke-width', 2.2);
+    svg.append('g').selectAll('circle').data(s.pts.filter((p) => p.v !== null)).join('circle').attr('cx', (p) => x(p.d)).attr('cy', (p) => y(p.v)).attr('r', 2.6).style('fill', col);
+  });
+  const guide = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('opacity', 0);
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev);
+      const d = x.invert(px);
+      const wk = weeks.reduce((a, b) => (Math.abs(parse(b) - d) < Math.abs(parse(a) - d) ? b : a));
+      const gx = x(parse(wk));
+      guide.attr('x1', gx).attr('x2', gx).style('opacity', 1);
+      const h = document.createElement('b'); h.textContent = 'Week of ' + d3.utcFormat('%b %-d')(parse(wk));
+      const rows = series.map((s) => { const p = s.pts.find((q) => q.wk === wk); const r = document.createElement('div'); const a = document.createElement('span'); const dot = document.createElement('i'); dot.className = 'dot'; dot.style.background = dash.colors[s.i % dash.colors.length]; a.append(dot, s.ch); const b = document.createElement('span'); b.textContent = p.v === null ? 'n/a' : money ? fMoney(p.v) : fInt(p.v); r.append(a, b); return r; });
+      tip.replaceChildren(h, ...rows); tip.hidden = false;
+      const left = gx + 14 + tip.offsetWidth > W ? gx - 14 - tip.offsetWidth : gx + 14;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '10px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; guide.style('opacity', 0); });
+});
+}
+</script>
+
+</main></body></html>
