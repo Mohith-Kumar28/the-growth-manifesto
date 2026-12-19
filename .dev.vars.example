@@ -7,3 +7,8 @@ SHEETS_WEBHOOK_SECRET="paste-the-same-secret-as-in-apps-script"
 # `wrangler secret put AUTOSANA_DASHBOARD_PASSWORD` and `wrangler secret put AUTOSANA_GITHUB_TOKEN`
 AUTOSANA_DASHBOARD_PASSWORD="choose-a-local-test-password"
 AUTOSANA_GITHUB_TOKEN="github_pat_with_read_only_contents_on_the_data_repo"
+
+# cruva.tgmlabs.co hub (src/microsites/cruva). In production:
+# `wrangler secret put CRUVA_DASHBOARD_PASSWORD` and `wrangler secret put CRUVA_GITHUB_TOKEN`
+CRUVA_DASHBOARD_PASSWORD="choose-a-local-test-password"
+CRUVA_GITHUB_TOKEN="github_pat_with_read_only_contents_on_cruva-dashboard"
