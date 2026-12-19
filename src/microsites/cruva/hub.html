@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<!-- Cruva hub. Data is loaded at runtime from /data/hub.json (served by the Worker from a private repo); none is stored here. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cruva Hub · TGM Labs</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23111827'/><path d='M21 11.5a7 7 0 1 0 0 9' stroke='%2334d399' stroke-width='3.2' fill='none' stroke-linecap='round'/></svg>">
+<style>
+:root{
+  --bg:#f6f7f9;--panel:#fff;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--line:#e5e7eb;
+  --accent:#10b981;--accent-ink:#047857;--accent-soft:#d1fae5;
+  --warn:#f59e0b;--warn-soft:#fef3c7;--bad:#ef4444;--bad-soft:#fee2e2;--blue-soft:#e0e7ff;
+  --r:14px;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent-ink)}
+header{background:#0b1220;color:#fff;position:sticky;top:0;z-index:5}
+.bar{max-width:1240px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.brand small{font-weight:500;color:#94a3b8}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#cbd5e1;text-decoration:none;padding:7px 12px;border-radius:9px;font-size:14px}
+nav a.on,nav a:hover{background:#1e293b;color:#fff}
+.stamp{margin-left:auto;color:#94a3b8;font-size:13px;white-space:nowrap}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 64px}
+section{display:none}section.on{display:block}
+h1{font-size:28px;letter-spacing:-.02em;margin:0 0 4px}
+h2{font-size:18px;margin:0 0 12px;letter-spacing:-.01em}
+.sub{color:var(--ink2);margin:0 0 24px;max-width:780px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.stamp{display:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.kpi .eng{font-size:13px;color:var(--ink2);font-weight:600}
+.kpi .big{font-size:34px;font-weight:750;letter-spacing:-.03em;margin:4px 0 2px}
+.kpi .meta{font-size:13px;color:var(--ink3)}
+.meter{height:6px;background:#eef2f7;border-radius:99px;overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.note{font-size:12.5px;color:var(--ink3);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:10px 10px;border-bottom:1px solid var(--line);background:#fafbfc}
+td{padding:10px;border-bottom:1px solid #f1f3f6;vertical-align:top}
+tr.q{cursor:pointer}tr.q:hover td{background:#f8fafc}
+.heat td{text-align:center;font-variant-numeric:tabular-nums}
+.heat td:first-child{text-align:left}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-rank{background:var(--accent-soft);color:var(--accent-ink)}
+.p-top{background:var(--accent);color:#fff}
+.p-cite{background:var(--blue-soft);color:#3730a3}
+.p-no{background:var(--bad-soft);color:#b91c1c}
+.p-na{background:#f1f5f9;color:var(--ink3)}
+.p-High{background:#dcfce7;color:#166534}.p-Medium{background:var(--warn-soft);color:#92400e}.p-Low{background:#f1f5f9;color:#475569}
+.p-Covered{background:#dcfce7;color:#166534}.p-Partial{background:var(--warn-soft);color:#92400e}.p-No{background:var(--bad-soft);color:#b91c1c}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.filters input,.filters select{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.filters input{min-width:260px;flex:1}
+.count{color:var(--ink3);font-size:13px;align-self:center}
+.bars .row{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;margin:7px 0;font-size:13.5px}
+.bars .track{height:10px;background:#eef2f7;border-radius:99px;overflow:hidden}
+.bars .track i{display:block;height:100%;background:#94a3b8;border-radius:99px}
+.bars .row.me .track i{background:var(--accent)}
+.bars .row.me{font-weight:700}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.detail td{background:#fbfcfd}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.dbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:13px}
+.dbox b{display:block;margin-bottom:4px}
+.dbox .k{color:var(--ink3)}
+.gap li{margin:6px 0}
+.tag{font-size:12px;color:var(--ink3)}
+.kb{max-width:860px}
+.kb h2{margin-top:28px}
+.kb ul{padding-left:20px}.kb li{margin:4px 0}
+.kb table td,.kb table th{position:static}
+code{font-family:var(--mono);font-size:12.5px;background:#f1f5f9;padding:1px 5px;border-radius:5px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-bottom:12px}
+.wrap{overflow-x:auto}
+footer{max-width:1240px;margin:0 auto;padding:0 24px 40px;color:var(--ink3);font-size:12.5px}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#111827" stroke="#334155"/><path d="M21 11.5a7 7 0 1 0 0 9" stroke="#34d399" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg>Cruva Hub <small>by TGM Labs</small></div>
+  <nav>
+    <a href="#overview">Overview</a>
+    <a href="#visibility">AI visibility</a>
+    <a href="#map">BOFU query map</a>
+    <a href="#kb">Knowledge base</a>
+  </nav>
+  <div class="stamp" id="stamp"></div>
+</div></header>
+
+<main>
+<section id="overview">
+  <h1>Is AI recommending Cruva?</h1>
+  <p class="sub">How often Cruva is named when buyers ask ChatGPT, Gemini, Google AI Mode and Claude the 81 bottom-of-funnel TikTok Shop affiliate questions. US market.</p>
+  <div class="grid g4" id="kpis"></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h2>Share of voice: who gets named</h2><div class="tag" style="margin:-6px 0 10px">Share of all checked answers that name each tool, all engines</div><div class="bars" id="sov"></div></div>
+    <div class="card"><h2>Biggest gaps</h2><div class="tag" style="margin:-6px 0 10px">High-priority queries where no checked engine names Cruva</div><ol class="gap" id="gaps"></ol></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Cluster × engine</h2><div class="tag" style="margin:-6px 0 10px">Cruva named / queries checked in each cluster</div><div class="wrap"><table class="heat" id="heat"></table></div></div>
+  <div class="card" style="margin-top:16px"><h2>Sites AI engines cite instead</h2><div class="tag" style="margin:-6px 0 10px">Most-cited non-Cruva domains in Gemini and ChatGPT answers: placement and PR targets</div><div class="bars" id="srcs"></div></div>
+</section>
+
+<section id="visibility">
+  <h1>AI visibility by query</h1>
+  <p class="sub">Cruva's position in each engine's answer. Click a row for the tools named, the Cruva page cited and the sources each engine used.</p>
+  <div class="legend"><span class="pill p-top">#1</span> named first <span class="pill p-rank">#3</span> named <span class="pill p-cite">cited</span> linked, not named <span class="pill p-no">absent</span> <span class="pill p-na">–</span> not checked</div>
+  <div class="filters">
+    <input id="vq" placeholder="Search queries…">
+    <select id="vc"><option value="">All clusters</option></select>
+    <select id="vp"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+    <select id="vs"><option value="">Any result</option><option value="none">Absent everywhere checked</option><option value="some">Named somewhere</option></select>
+    <span class="count" id="vcount"></span>
+  </div>
+  <div class="card" style="padding:0"><div class="wrap"><table id="vtab"></table></div></div>
+</section>
+
+<section id="map">
+  <h1>BOFU query map</h1>
+  <p class="sub">81 buying-intent queries in 12 clusters, each tied to a pain point, a Cruva feature, a target page and current blog coverage (checked against cruva.com/sitemap.xml).</p>
+  <div class="grid g4" id="mapkpis" style="margin-bottom:16px"></div>
+  <div class="filters">
+    <input id="mq" placeholder="Search queries, pains, features…">
+    <select id="mc"><option value="">All clusters</option></select>
+    <select id="mp"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+    <select id="mv"><option value="">All coverage</option><option>Covered</option><option>Partial</option><option>No blogs on this</option></select>
+    <span class="count" id="mcount"></span>
+  </div>
+  <div class="card" style="padding:0"><div class="wrap"><table id="mtab"></table></div></div>
+</section>
+
+<section id="kb">
+  <div class="kb" id="kbbody"><p class="sub">Loading…</p></div>
+</section>
+</main>
+<footer>Prepared by TGM Labs for Cruva. Confidential. Data snapshot from AI answer checks on <span id="foot"></span>.</footer>
+
+<script>
+fetch("/data/hub.json",{credentials:"same-origin"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(D=>{
+document.getElementById("kbbody").innerHTML = D.kb;
+const ENG = ["ChatGPT","Gemini","Google AI Mode","Claude"];
+const $ = s => document.querySelector(s), esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtDate = d => new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+$("#stamp").textContent = "Data as of " + fmtDate(D.updated); $("#foot").textContent = fmtDate(D.updated);
+
+// index checks: idx[query][engine] = row
+const idx = {};
+ENG.forEach(e => (D.CHECKS[e]||[]).forEach(r => { (idx[r[0]] = idx[r[0]]||{})[e] = r; }));
+const Q = D.MAP.map(m => ({cluster:m[0], q:m[1], prio:m[2], type:m[3], pain:m[4], feat:m[5], target:m[6], prompt:m[7], cov:m[8], blogs:m[9]?m[9].split(" "):[], res: idx[m[1]]||{} }));
+const clusters = [...new Set(Q.map(x=>x.cluster))];
+
+// ---- overview ----
+$("#kpis").innerHTML = ENG.map(e => {
+  const rows = D.CHECKS[e]||[], n = rows.length, k = rows.filter(r=>r[1]>0).length, top = rows.filter(r=>r[1]===1).length;
+  const pct = n?Math.round(k/n*100):0, run = D.runs.find(r=>r.engine===e)||{};
+  return `<div class="card kpi"><div class="eng">${e}</div><div class="big">${pct}%</div><div class="meta">Named in ${k} of ${n} · #1 in ${top}</div><div class="meter"><i style="width:${pct}%"></i></div><div class="note">${esc(run.type||"")}${run.failed?` · ${run.failed} not checked`:""}</div></div>`;
+}).join("");
+
+const allRows = ENG.flatMap(e => D.CHECKS[e]||[]), total = allRows.length, cnt = {};
+allRows.forEach(r => (r[2]?r[2].split(", "):[]).forEach(t => cnt[t]=(cnt[t]||0)+1));
+const sov = Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10), mx = sov[0][1];
+$("#sov").innerHTML = sov.map(([t,c]) => `<div class="row${t==="Cruva"?" me":""}"><span>${esc(t)}</span><span class="track"><i style="width:${c/mx*100}%"></i></span><span class="v">${Math.round(c/total*100)}%</span></div>`).join("");
+
+const gaps = Q.filter(x => x.prio==="High" && Object.keys(x.res).length && Object.values(x.res).every(r=>r[1]===0));
+$("#gaps").innerHTML = gaps.map(x => `<li><b>${esc(x.q)}</b> <span class="tag">· ${esc(x.cluster)} · checked on ${Object.keys(x.res).length} · ${esc(x.cov)}</span></li>`).join("") || "<li>None</li>";
+
+let h = `<thead><tr><th>Cluster</th>${ENG.map(e=>`<th style="text-align:center">${e}</th>`).join("")}</tr></thead><tbody>`;
+clusters.forEach(c => {
+  h += `<tr><td>${esc(c)}</td>` + ENG.map(e => {
+    const rs = Q.filter(x=>x.cluster===c && x.res[e]).map(x=>x.res[e]);
+    if(!rs.length) return `<td><span class="pill p-na">–</span></td>`;
+    const k = rs.filter(r=>r[1]>0).length, p = k/rs.length;
+    const bg = `rgba(16,185,129,${0.08+p*0.75})`, fg = p>.55?"#fff":"#064e3b";
+    return `<td><span class="pill" style="background:${bg};color:${fg}">${k}/${rs.length}</span></td>`;
+  }).join("") + `</tr>`;
+});
+$("#heat").innerHTML = h + "</tbody>";
+
+const sc = {};
+["Gemini","ChatGPT"].forEach(e => (D.CHECKS[e]||[]).forEach(r => (r[4]?r[4].split(", "):[]).forEach(d => { if(!/cruva\.com$/.test(d)) sc[d]=(sc[d]||0)+1; })));
+const st = Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,12), smx = st[0][1];
+$("#srcs").innerHTML = st.map(([d,c]) => `<div class="row"><span>${esc(d)}</span><span class="track"><i style="width:${c/smx*100}%"></i></span><span class="v">${c}</span></div>`).join("");
+
+// ---- visibility table ----
+const fillSel = (sel) => clusters.forEach(c => sel.insertAdjacentHTML("beforeend", `<option>${esc(c)}</option>`));
+fillSel($("#vc")); fillSel($("#mc"));
+const badge = r => !r ? `<span class="pill p-na">–</span>` : r[1]===1 ? `<span class="pill p-top">#1</span>` : r[1]>0 ? `<span class="pill p-rank">#${r[1]}</span>` : r[1]===-1 ? `<span class="pill p-cite">cited</span>` : `<span class="pill p-no">absent</span>`;
+const link = u => u ? `<a href="https://${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^(www\.)?cruva\.com/,"")||"/")}</a>` : "";
+let open = null;
+function renderV(){
+  const s = $("#vq").value.toLowerCase(), c = $("#vc").value, p = $("#vp").value, f = $("#vs").value;
+  const rows = Q.filter(x => (!s||x.q.includes(s)) && (!c||x.cluster===c) && (!p||x.prio===p) && (!f || (f==="none" ? Object.values(x.res).every(r=>r[1]<=0) : Object.values(x.res).some(r=>r[1]>0))));
+  let t = `<thead><tr><th>Query</th><th>Cluster</th><th>Priority</th>${ENG.map(e=>`<th style="text-align:center">${e}</th>`).join("")}</tr></thead><tbody>`;
+  rows.forEach((x,i) => {
+    t += `<tr class="q" data-q="${esc(x.q)}"><td><b>${esc(x.q)}</b></td><td class="tag">${esc(x.cluster)}</td><td><span class="pill p-${x.prio}">${x.prio}</span></td>${ENG.map(e=>`<td style="text-align:center">${badge(x.res[e])}</td>`).join("")}</tr>`;
+    if(open===x.q){
+      t += `<tr class="detail"><td colspan="${3+ENG.length}"><div class="dgrid">` + ENG.map(e => { const r = x.res[e]; if(!r) return `<div class="dbox"><b>${e}</b><span class="k">Not checked yet</span></div>`;
+        return `<div class="dbox"><b>${e} ${badge(r)}</b><div><span class="k">Named:</span> ${esc(r[2]||"no tools named")}</div>${r[3]?`<div><span class="k">Cruva page:</span> ${link(r[3])}</div>`:""}${r[4]?`<div><span class="k">Sources:</span> ${esc(r[4])}</div>`:""}</div>`; }).join("") +
+        `</div><div class="note">Buyer prompt: "${esc(x.prompt)}" · Target page: ${esc(x.target)}</div></td></tr>`;
+    }
+  });
+  $("#vtab").innerHTML = t + "</tbody>"; $("#vcount").textContent = rows.length + " queries";
+}
+$("#vtab").addEventListener("click", e => { const tr = e.target.closest("tr.q"); if(!tr || e.target.closest("a")) return; open = open===tr.dataset.q?null:tr.dataset.q; renderV(); });
+["#vq","#vc","#vp","#vs"].forEach(s => $(s).addEventListener("input", renderV));
+
+// ---- query map ----
+const cv = k => Q.filter(x=>x.cov===k).length;
+$("#mapkpis").innerHTML = [["Queries",Q.length,""],["Covered",cv("Covered"),"blog exists"],["Partial",cv("Partial"),"needs a dedicated page"],["No blogs",cv("No blogs on this"),"content to create"]]
+  .map(([a,b,c]) => `<div class="card kpi"><div class="eng">${a}</div><div class="big">${b}</div><div class="meta">${c}</div></div>`).join("");
+function renderM(){
+  const s = $("#mq").value.toLowerCase(), c = $("#mc").value, p = $("#mp").value, v = $("#mv").value;
+  const rows = Q.filter(x => (!s || [x.q,x.pain,x.feat,x.target,x.prompt].join(" ").toLowerCase().includes(s)) && (!c||x.cluster===c) && (!p||x.prio===p) && (!v||x.cov===v));
+  let t = `<thead><tr><th>Query</th><th>Priority</th><th>Pain point</th><th>Cruva feature</th><th>Target page</th><th>Coverage</th><th>Live blogs</th></tr></thead><tbody>`;
+  rows.forEach(x => {
+    t += `<tr><td><b>${esc(x.q)}</b><div class="tag">${esc(x.cluster)} · ${esc(x.type)}</div><div class="tag">"${esc(x.prompt)}"</div></td><td><span class="pill p-${x.prio}">${x.prio}</span></td><td>${esc(x.pain)}</td><td>${esc(x.feat)}</td><td>${esc(x.target)}</td><td><span class="pill p-${x.cov.split(" ")[0]}">${esc(x.cov)}</span></td><td>${x.blogs.map(b=>`<div><a href="https://cruva.com/blog/${esc(b)}" target="_blank" rel="noopener">${esc(b)}</a></div>`).join("")}</td></tr>`;
+  });
+  $("#mtab").innerHTML = t + "</tbody>"; $("#mcount").textContent = rows.length + " queries";
+}
+["#mq","#mc","#mp","#mv"].forEach(s => $(s).addEventListener("input", renderM));
+
+// ---- routing ----
+function route(){
+  const id = (location.hash||"#overview").slice(1);
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id===id));
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href")==="#"+id));
+  if(!document.querySelector("section.on")) { location.hash = "#overview"; }
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", route);
+renderV(); renderM(); route();
+}).catch(e=>{document.querySelector("main").innerHTML="<p class=\"sub\">Could not load the dashboard data ("+e.message+"). Refresh in a minute.</p>"});
+</script>
+</body>
+</html>
